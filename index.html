@@ -1251,7 +1251,7 @@
   <!-- ===================================================================== -->
   <!-- SLIDE-OVER DRAWER: 4-PORTAL + OASIS / OORS CHEAT SHEET                -->
   <!-- ===================================================================== -->
-  <div id="portalDrawerBackdrop" onclick="togglePortalDrawer(false)" class="fixed inset-0 bg-forest/35 backdrop-blur-xs z-40 hidden"></div>
+  <div id="portalDrawerBackdrop" onclick="togglePortalDrawer(false)" class="fixed inset-0 bg-forest/35 backdrop-blur-sm z-40 hidden"></div>
   <aside id="portalDrawer" class="fixed top-0 right-0 h-full w-full max-w-lg bg-surface border-l border-oatDark z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
     <div class="p-5 border-b border-oat flex items-start justify-between gap-3 bg-canvas">
       <div>
@@ -1287,7 +1287,7 @@
   </aside>
 
   <!-- MODAL -->
-  <div id="sanctuaryModal" class="fixed inset-0 bg-forest/45 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+  <div id="sanctuaryModal" class="fixed inset-0 bg-forest/45 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="card-tactile rounded-3xl max-w-2xl w-full p-6 sm:p-7 space-y-4 fade-up max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -2037,137 +2037,170 @@ Prior Tech Anecdotals on File: ${item.anecdotalCount}
       document.getElementById('dhGapPill').textContent = unassigned;
       document.getElementById('kpiDhPct').textContent = `${pct}%`;
       document.getElementById('kpiDhCount').textContent = `${unassigned} unassigned`;
+      refreshPrincipalSnapshotUI();
+    }
+
+    function downloadCsvFile(filename, rowsArray) {
+      const csvContent = rowsArray
+        .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     }
 
     function stageNewStudentAssignment(e) {
       e.preventDefault();
-      const serial = document.getElementById('stageSerialInput').value.trim().toUpperCase();
-      const model = document.getElementById('stageModelInput').value;
-      const ref = scrubPiiText(document.getElementById('stageStudentRefInput').value.trim()).sanitized;
-      const loanSigned = document.getElementById('stageLoanSigned').checked;
-      if (!serial || !ref) return;
+      const serialEl = document.getElementById('stageSerialInput');
+      const modelEl = document.getElementById('stageModelInput');
+      const studentEl = document.getElementById('stageStudentRefInput');
+      const loanEl = document.getElementById('stageLoanSigned');
+
+      const serial = serialEl.value.trim().toUpperCase();
+      const model = modelEl.value;
+      const studentRef = studentEl.value.trim();
+      const loanSigned = loanEl.checked;
+      if (!serial || !studentRef) return;
 
       deviceRows.unshift({
         id: 'r_' + Date.now(),
         serial,
-        rawSerial: 'SN-' + serial.slice(-5),
+        rawSerial: 'SN' + serial.replace(/[^A-Z0-9]/g, '').slice(-6),
         model,
-        ampLoc: syncArchMode === 'phase2' ? 'Pushed 1:1 (AMP + Hub)' : 'Staged 1:1 Upload',
+        ampLoc: 'DBN 14K404 • Staged 1:1',
         dhStatus: loanSigned ? 'ASSIGNED' : 'LOAN_MISSING',
-        studentRef: ref,
+        studentRef,
         loanSigned,
-        intuneCheck: syncArchMode === 'phase2' ? '🚀 Live Pushed ✓' : 'Staged for CSV ✓',
+        intuneCheck: syncArchMode === 'phase2' ? 'Pushed live to Device Hub ✓' : 'Staged for Device Hub CSV ✓',
         drift: false,
         protectedType: null
       });
-      if (dhStats.assigned < dhStats.enrolled) dhStats.assigned++;
-      if (!loanSigned) dhStats.loanMissing++;
-      document.getElementById('stageSerialInput').value = '';
-      document.getElementById('stageStudentRefInput').value = '';
+
+      if (dhStats.assigned < dhStats.enrolled) dhStats.assigned += 1;
+      if (!loanSigned) dhStats.loanMissing += 1;
+
+      serialEl.value = '';
+      studentEl.value = '';
       renderDeviceHubTable();
-      showToast(syncArchMode === 'phase2' ? `🚀 Pushed ${serial} → Device Hub & AMP!` : `💻 Staged ${serial} for Device Hub CSV!`);
+      showToast(syncArchMode === 'phase2'
+        ? `🚀 Pushed ${serial} → ${studentRef} across Device Hub & AMP!`
+        : `📥 Staged ${serial} → ${studentRef} for Device Hub CSV!`);
     }
 
-    function fillSampleBatch() {
-      document.getElementById('proBatchTextarea').value = `NYC-CB-99410, HR-402 • Student #A21\nNYC-CB-99411, HR-402 • Student #A22\nNYC-IP-44109, HR-205 • Student #K04`;
-    }
-
-    function runProBatchStage() {
-      const raw = document.getElementById('proBatchTextarea').value.trim();
-      if (!raw) return showToast('Paste at least one Barcode, HomeroomRef line first.');
-      let added = 0;
-      raw.split('\n').map(l => l.trim()).filter(Boolean).forEach(line => {
-        const [serRaw, refRaw] = line.split(',');
-        const ser = (serRaw || '').trim().toUpperCase();
-        const ref = scrubPiiText((refRaw || 'HR-Staged').trim()).sanitized;
-        if (ser) {
-          deviceRows.unshift({
-            id: 'rb_' + Date.now() + added,
-            serial: ser,
-            rawSerial: 'BATCH-' + added,
-            model: 'Chromebook 3110 (3-Yr Warranty)',
-            ampLoc: 'Batch 1:1 Synced',
-            dhStatus: 'ASSIGNED',
-            studentRef: ref,
-            loanSigned: true,
-            intuneCheck: 'Batch synced ✓',
-            drift: false,
-            protectedType: null
-          });
-          if (dhStats.assigned < dhStats.enrolled) dhStats.assigned++;
-          added++;
-        }
-      });
-      document.getElementById('proBatchTextarea').value = '';
+    function quickAssignRow(rowId) {
+      const row = deviceRows.find(r => r.id === rowId);
+      if (!row) return;
+      row.dhStatus = 'ASSIGNED';
+      row.loanSigned = true;
+      row.intuneCheck = syncArchMode === 'phase2' ? '1:1 Pushed to Device Hub ✓' : '1:1 Staged for Sync ✓';
+      if (dhStats.assigned < dhStats.enrolled) dhStats.assigned += 1;
       renderDeviceHubTable();
-      showToast(`⚡ Batch processed ${added} barcodes across Device Hub & AMP!`);
+      showToast(`✓ Assigned ${row.serial} (${row.studentRef}) in Device Hub!`);
     }
 
-    function quickAssignRow(id) {
-      const r = deviceRows.find(x => x.id === id);
-      if (!r) return;
-      r.dhStatus = 'ASSIGNED';
-      r.loanSigned = true;
-      if (dhStats.assigned < dhStats.enrolled) dhStats.assigned++;
+    function markLoanFormReceived(rowId) {
+      const row = deviceRows.find(r => r.id === rowId);
+      if (!row) return;
+      row.loanSigned = true;
+      if (row.dhStatus === 'LOAN_MISSING') row.dhStatus = 'ASSIGNED';
+      if (dhStats.loanMissing > 0) dhStats.loanMissing -= 1;
       renderDeviceHubTable();
-      showToast(`✓ Synced ${r.serial} in Device Hub & AMP!`);
+      showToast(`📝 Logged signed Student Device Loan Agreement for ${row.serial}!`);
     }
 
-    function markLoanFormReceived(id) {
-      const r = deviceRows.find(x => x.id === id);
-      if (!r) return;
-      r.loanSigned = true;
-      r.dhStatus = 'ASSIGNED';
-      dhStats.loanMissing = Math.max(0, dhStats.loanMissing - 1);
+    function stageDriftReconcile(rowId) {
+      const row = deviceRows.find(r => r.id === rowId);
+      if (!row) return;
+      row.drift = false;
+      row.dhStatus = 'ASSIGNED';
+      row.intuneCheck = '5-day drift reconciled w/ AMP & Hub ✓';
       renderDeviceHubTable();
-      showToast(`📄 Logged Student Loan Agreement for ${r.serial}.`);
+      showToast(syncArchMode === 'phase2'
+        ? `🚀 Reconciled 5-day Intune drift for ${row.serial} across Device Hub & AMP!`
+        : `📥 Staged ${row.serial} reconciliation into Official AMP Bulk CSV!`);
     }
 
-    function stageDriftReconcile(id) {
-      const r = deviceRows.find(x => x.id === id);
-      if (!r) return;
-      r.drift = false;
-      r.intuneCheck = syncArchMode === 'phase2' ? '🚀 Pushed 5-Day Sync to AMP & Hub ✓' : 'Staged for Official CSV ✓';
-      renderDeviceHubTable();
-      showToast(`🔄 Reconciled 5-day drift on ${r.serial}!`);
-    }
-
-    function attemptProtectedReassign(id) {
-      const r = deviceRows.find(x => x.id === id);
-      if (!r) return;
-      const isSth = r.protectedType === 'STH';
+    function attemptProtectedReassign(rowId) {
+      const row = deviceRows.find(r => r.id === rowId);
+      if (!row) return;
+      const isSth = row.protectedType === 'STH';
       openSanctuaryModal(
-        'Protected Equity Asset Guardrail',
-        isSth ? '🔒 STH-LTE Device Reassignment Locked' : '♿ Central AT IEP Device Locked',
-        `<div class="p-4 rounded-2xl bg-lavSoft border border-lavBorder text-forest text-xs space-y-2">
-          <p class="font-bold text-lav">Barcode ${escapeHtml(r.serial)} is hard-locked against general classroom cart absorption.</p>
-          <p>${isSth ? 'NYCPS STH cellular units remain dedicated to Students in Temporary Housing and travel with the student across DBNs.' : 'Central AT hardware is mandated by the student’s IEP and managed via CattechSupport@schools.nyc.gov.'}</p>
-        </div>`
+        isSth ? '🔒 Protected STH-LTE Guardrail' : '♿ Central AT Guardrail',
+        `${row.serial} Cannot Be Pulled Into General Classroom Carts`,
+        `<p><strong>${escapeHtml(row.model)}</strong> (${escapeHtml(row.studentRef)}) is hard-locked under NYCPS instructional equity guardrails.</p>
+         <div class="p-3.5 rounded-2xl bg-lavSoft/70 border border-lavBorder text-forest text-xs space-y-1">
+           <div class="font-bold text-lav">${isSth ? 'Students in Temporary Housing (STH) Policy' : 'Central Assistive Technology (IEP) Policy'}</div>
+           <p>${isSth
+             ? 'LTE-enabled iPads and Chromebooks funded for Students in Temporary Housing must stay assigned 1:1 with the student (even across school transfers) and cannot be reassigned to general testing carts.'
+             : 'Central AT kits are bound to a specific student IEP accommodation. For repairs or transfers, route directly to CattechSupport on SupportHub.'}</p>
+         </div>`
       );
     }
 
+    function fillSampleBatch() {
+      const ta = document.getElementById('proBatchTextarea');
+      if (ta) {
+        ta.value = 'NYC-CB-88210, HR-204 • Student #B07\nNYC-CB-88211, HR-204 • Student #B08\nNYC-CB-88212, HR-205 • Student #B14';
+      }
+    }
+
+    function runProBatchStage() {
+      const ta = document.getElementById('proBatchTextarea');
+      const lines = (ta?.value || '').split('\n').map(l => l.trim()).filter(Boolean);
+      if (!lines.length) {
+        showToast('Paste at least one "Barcode, HomeroomRef" line first.');
+        return;
+      }
+      let added = 0;
+      lines.forEach(line => {
+        const parts = line.split(',');
+        const serial = (parts[0] || '').trim().toUpperCase();
+        const studentRef = (parts[1] || 'HR-Batch • Cohort Assigned').trim();
+        if (serial) {
+          deviceRows.unshift({
+            id: 'rb_' + Date.now() + '_' + added,
+            serial,
+            rawSerial: 'SN' + serial.replace(/[^A-Z0-9]/g, '').slice(-6),
+            model: 'Chromebook 3110 (Batch Staged)',
+            ampLoc: 'DBN 14K404 • Batch 1:1',
+            dhStatus: 'ASSIGNED',
+            studentRef,
+            loanSigned: true,
+            intuneCheck: 'Batch staged ✓',
+            drift: false,
+            protectedType: null
+          });
+          if (dhStats.assigned < dhStats.enrolled) dhStats.assigned += 1;
+          added += 1;
+        }
+      });
+      ta.value = '';
+      renderDeviceHubTable();
+      showToast(`⚡ Batch processed ${added} barcodes across Device Hub & AMP queue!`);
+    }
+
     function exportDeviceHubCsv() {
-      const headers = ['DBN,Barcode,Serial,MaskedCohortRef,DeviceHubStatus,LoanSigned'];
-      const rows = deviceRows.map(r => `"14K404","${r.serial}","${r.rawSerial}","${r.studentRef}","${r.dhStatus}","${r.loanSigned ? 'YES' : 'PENDING'}"`);
-      downloadCsvFile('14K404_DeviceHub_Sync.csv', headers.concat(rows).join('\n'));
-      showToast('📥 Exported Device Hub CSV!');
+      const rows = [
+        ['DBN', 'Barcode', 'ManufacturerSerial', 'Model', 'CohortRef_2dSafe', 'DeviceHubStatus', 'LoanFormSigned'],
+        ...deviceRows.map(r => ['14K404', r.serial, r.rawSerial, r.model, r.studentRef, r.dhStatus, r.loanSigned ? 'YES' : 'NO'])
+      ];
+      downloadCsvFile('14K404_DeviceHub_1to1_Sync.csv', rows);
+      showToast('📥 Downloaded Device Hub 1:1 assignment CSV!');
     }
 
     function exportAmpCsv() {
-      const headers = ['DBN,Barcode,Serial,Model,AMP_Location,Guardrail'];
-      const rows = deviceRows.map(r => `"14K404","${r.serial}","${r.rawSerial}","${r.model}","${r.ampLoc}","${r.protectedType || 'STANDARD'}"`);
-      downloadCsvFile('14K404_AMP_Reconcile.csv', headers.concat(rows).join('\n'));
-      showToast('📥 Exported Official AMP Bulk CSV!');
-    }
-
-    function downloadCsvFile(filename, content) {
-      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
+      const rows = [
+        ['DBN', 'AssetTag', 'SerialNumber', 'Model', 'AMPCustodyLocation', 'Intune5DayVerification', 'ProtectedCohort'],
+        ...deviceRows.map(r => ['14K404', r.serial, r.rawSerial, r.model, r.ampLoc, r.intuneCheck, r.protectedType || 'STANDARD'])
+      ];
+      downloadCsvFile('14K404_Official_AMP_Bulk_Reconcile.csv', rows);
+      showToast('📥 Downloaded Official AMP Bulk Upload CSV!');
     }
 
     // =====================================================================
@@ -2175,42 +2208,40 @@ Prior Tech Anecdotals on File: ${item.anecdotalCount}
     // =====================================================================
     function setOasisRoleTier(tier) {
       oasisRoleTier = tier;
-      const styles = {
-        teacher: {
-          active: 'text-left p-3.5 rounded-2xl border-2 transition bg-terraSoft/70 border-terra shadow-xs',
-          banner: '🔒 Standard Teacher OASIS Role Active: Non-rostered students (3 of 4 below) are BLOCKED. SPOC must stop and wait for an AP or Secretary just to get a parent phone number, current room, or prior school DBN.',
-          bannerCls: 'text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-terraSoft text-terra border border-terraBorder'
-        },
-        scoped: {
-          active: 'text-left p-3.5 rounded-2xl border-2 transition bg-sageSoft/70 border-sage shadow-xs',
-          banner: '✨ Proposed Scoped SPOC / Data Specialist Role Active: Grants read-only schoolwide access to Current Room/Period, Parent Phone/Email, Prior School DBN & DOE Grades Anecdotal Count — while keeping clinical IEP/discipline & grade-editing locked!',
-          bannerCls: 'text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-sageSoft text-sage border border-sageBorder'
-        },
-        admin: {
-          active: 'text-left p-3.5 rounded-2xl border-2 transition bg-amberSoft/80 border-amberHighlight shadow-xs',
-          banner: '⚠️ Full School Admin Workaround Active: Unlocks lookup, but needlessly exposes sensitive clinical IEP, disciplinary, and transcript admin permissions across the entire school.',
-          bannerCls: 'text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-amberSoft text-amberCalm border border-amberBorder'
-        }
-      };
+      const tBtn = document.getElementById('tierBtn-teacher');
+      const sBtn = document.getElementById('tierBtn-scoped');
+      const aBtn = document.getElementById('tierBtn-admin');
+      const banner = document.getElementById('oasisTierPolicyBanner');
 
-      ['teacher', 'scoped', 'admin'].forEach(k => {
-        const btn = document.getElementById('tierBtn-' + k);
-        btn.className = k === tier
-          ? styles[k].active
-          : 'text-left p-3.5 rounded-2xl border transition bg-surface border-oatDark hover:border-sageBorder';
-      });
+      tBtn.className = tier === 'teacher'
+        ? 'text-left p-3.5 rounded-2xl border-2 transition bg-terraSoft/70 border-terra shadow-xs'
+        : 'text-left p-3.5 rounded-2xl border transition bg-surface border-oatDark hover:border-terra';
+      sBtn.className = tier === 'scoped'
+        ? 'text-left p-3.5 rounded-2xl border-2 transition bg-sageSoft/70 border-sage shadow-xs'
+        : 'text-left p-3.5 rounded-2xl border transition bg-surface border-oatDark hover:border-sage';
+      aBtn.className = tier === 'admin'
+        ? 'text-left p-3.5 rounded-2xl border-2 transition bg-amberSoft/80 border-amberHighlight shadow-xs'
+        : 'text-left p-3.5 rounded-2xl border transition bg-surface border-oatDark hover:border-amberHighlight';
 
-      const b = document.getElementById('oasisTierPolicyBanner');
-      b.textContent = styles[tier].banner;
-      b.className = styles[tier].bannerCls;
+      if (tier === 'teacher') {
+        banner.className = 'text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-terraSoft text-terra border border-terraBorder';
+        banner.textContent = '🔒 Active Lens: Standard Teacher OASIS Role — 3 of 4 students below are blocked because they are not on your own teaching roster.';
+      } else if (tier === 'scoped') {
+        banner.className = 'text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-sageSoft text-sage border border-sageBorder';
+        banner.textContent = '✨ Active Lens: Proposed Scoped SPOC / Data Specialist Role — Read-only schoolwide locator, parent contact, prior DBN & DOE Grades anecdotal count while clinical IEP/discipline records stay locked.';
+      } else {
+        banner.className = 'text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-amberSoft text-amberCalm border border-amberBorder';
+        banner.textContent = '⚠️ Active Lens: Full School Admin Workaround — Unblocks parent phone numbers, but over-exposes clinical IEP, transcript & administrative permissions.';
+      }
       renderOasisStudentCards();
     }
 
-    function setOasisRosterFilter(f) {
-      oasisRosterFilter = f;
+    function setOasisRosterFilter(filt) {
+      oasisRosterFilter = filt;
       ['ALL', 'NON_ROSTERED', 'TRANSFER'].forEach(k => {
         const btn = document.getElementById('oasFilt-' + k);
-        btn.className = k === f
+        if (!btn) return;
+        btn.className = k === filt
           ? 'px-3 py-1.5 rounded-full font-bold bg-forest text-white'
           : 'px-3 py-1.5 rounded-full font-semibold bg-canvas border border-oatDark text-forest';
       });
@@ -2219,99 +2250,101 @@ Prior Tech Anecdotals on File: ${item.anecdotalCount}
 
     function renderOasisStudentCards() {
       const box = document.getElementById('oasisCardsContainer');
+      if (!box) return;
       const q = (document.getElementById('oasisSearchInput')?.value || '').toLowerCase().trim();
 
-      const list = oasisStudents.filter(s => {
+      const filtered = oasisStudents.filter(s => {
         if (oasisRosterFilter === 'NON_ROSTERED' && s.inMyClasses) return false;
         if (oasisRosterFilter === 'TRANSFER' && !s.isTransfer) return false;
         if (q && !(s.cohortLabel.toLowerCase().includes(q) || s.barcode.toLowerCase().includes(q) || s.priorDbn.toLowerCase().includes(q) || s.periodNow.toLowerCase().includes(q))) return false;
         return true;
       });
 
-      box.innerHTML = list.map(s => {
-        const isBlockedByTeacherRole = oasisRoleTier === 'teacher' && !s.inMyClasses;
+      box.innerHTML = filtered.map(s => {
+        const blockedByTeacherRole = oasisRoleTier === 'teacher' && !s.inMyClasses;
 
-        if (isBlockedByTeacherRole) {
+        if (blockedByTeacherRole) {
           return `
-            <div class="p-5 rounded-2xl bg-terraSoft/45 border border-terraBorder space-y-3 flex flex-col justify-between">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-extrabold text-sm text-forest">${escapeHtml(s.cohortLabel)}</span>
-                  <span class="text-[10px] font-bold bg-terra text-white px-2.5 py-0.5 rounded-full">🔒 OASIS Access Denied</span>
+            <div class="p-4 rounded-2xl bg-terraSoft/35 border border-terraBorder space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-bold bg-surface text-terra border border-terraBorder px-2 py-0.5 rounded-full">Not on Your Class Roster</span>
+                  <h4 class="text-sm font-extrabold text-forest mt-1">${escapeHtml(s.cohortLabel)}</h4>
+                  <div class="font-mono text-xs text-forestMuted">Assigned Asset: ${escapeHtml(s.barcode)} (${escapeHtml(s.model)})</div>
                 </div>
-                <div class="font-mono text-xs text-forest">Assigned Barcode: <strong>${escapeHtml(s.barcode)}</strong> (${escapeHtml(s.model)})</div>
-                <div class="p-3 rounded-xl bg-surface/90 border border-terraBorder text-xs text-terra font-medium">
-                  Student is not on your personal teaching roster. Standard Teacher OASIS permissions hide Current Room, Parent Phone/Email, and Prior School DBN—forcing you to email an AP or Secretary and wait.
-                </div>
+                <span class="text-lg">🔒</span>
               </div>
-              <button onclick="setOasisRoleTier('scoped')" class="w-full bg-sage hover:bg-sageHover text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-                ✨ Preview Proposed "Scoped SPOC Role" to Unlock Safely →
+              <div class="p-3 rounded-xl bg-surface border border-terraBorder text-xs text-terra font-semibold">
+                OASIS Access Denied in Teacher Tier: Current room locator, parent phone/email, prior school DBN, and DOE Grades anecdotal count are hidden. You must ask an AP or Secretary to look this up.
+              </div>
+              <button type="button" onclick="setOasisRoleTier('scoped')" class="text-xs font-extrabold text-sage hover:underline">
+                ✨ Preview Scoped SPOC Role to Unblock Safely →
               </button>
             </div>
           `;
         }
 
-        const adminWarningHtml = oasisRoleTier === 'admin'
-          ? `<div class="p-2.5 rounded-xl bg-amberSoft border border-amberBorder text-[11px] text-amberCalm font-semibold">
-               ⚠️ Exposed via Full Admin Workaround: ${escapeHtml(s.clinicalProtected)} (Unnecessary PII risk!)
+        const privacyFooter = oasisRoleTier === 'scoped'
+          ? `<div class="text-[11px] font-semibold bg-sageSoft/60 text-sage border border-sageBorder px-3 py-1.5 rounded-xl flex items-center justify-between">
+               <span>🛡️ Locked: ${escapeHtml(s.clinicalProtected)}</span>
+               <span class="font-mono text-[10px]">Ed Law 2-d Scoped</span>
              </div>`
-          : `<div class="p-2 rounded-xl bg-sageSoft/50 border border-sageBorder text-[11px] text-sage font-semibold">
-               🛡️ Ed Law 2-d Scoped: Clinical IEP, Discipline & Transcript Edits Stay Locked
+          : `<div class="text-[11px] font-semibold bg-amberSoft text-amberCalm border border-amberBorder px-3 py-1.5 rounded-xl">
+               ⚠️ Admin Tier Warning: Clinical IEP, 504 & Discipline tabs unnecessarily exposed to tech lookup.
              </div>`;
 
         return `
-          <div class="p-5 rounded-2xl bg-surface border border-oatDark space-y-3.5 shadow-xs flex flex-col justify-between">
-            <div class="space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-extrabold text-sm text-forest">${escapeHtml(s.cohortLabel)}</span>
-                <span class="text-[10px] font-bold bg-lavSoft text-lav border border-lavBorder px-2.5 py-0.5 rounded-full">
-                  📝 DOE Grades Tech Anecdotals: ${s.anecdotals}
-                </span>
+          <div class="p-4 rounded-2xl bg-canvas border border-oatDark space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-bold ${s.inMyClasses ? 'bg-sageSoft text-sage border-sageBorder' : 'bg-lavSoft text-lav border-lavBorder'} border px-2 py-0.5 rounded-full">
+                    ${s.inMyClasses ? 'In Your Teaching Roster' : 'Schoolwide SPOC Scoped Access'}
+                  </span>
+                  ${s.isTransfer ? `<span class="text-[10px] font-bold bg-amberSoft text-amberCalm border border-amberBorder px-2 py-0.5 rounded-full">🏫 Prior DBN Transfer</span>` : ''}
+                </div>
+                <h4 class="text-sm font-extrabold text-forest mt-1">${escapeHtml(s.cohortLabel)}</h4>
               </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-canvas border border-oat rounded-xl p-3">
-                <div>
-                  <div class="text-[10px] font-bold uppercase text-forestMuted">Where Right Now</div>
-                  <div class="font-bold text-forest mt-0.5">📍 ${escapeHtml(s.periodNow)}</div>
-                </div>
-                <div>
-                  <div class="text-[10px] font-bold uppercase text-forestMuted">Assigned Barcode</div>
-                  <div class="font-mono font-bold text-sage mt-0.5">🏷️ ${escapeHtml(s.barcode)}</div>
-                </div>
-                <div class="sm:col-span-2 pt-1 border-t border-oat">
-                  <div class="text-[10px] font-bold uppercase text-forestMuted">Parent / Guardian Contact</div>
-                  <div class="font-semibold text-forest mt-0.5">📞 ${escapeHtml(s.parentPhone)} • ✉️ ${escapeHtml(s.parentEmail)}</div>
-                </div>
-                <div class="sm:col-span-2 pt-1 border-t border-oat">
-                  <div class="text-[10px] font-bold uppercase text-forestMuted">Prior School DBN (Transfer Lookup)</div>
-                  <div class="font-semibold text-forest mt-0.5">🏫 ${escapeHtml(s.priorDbn)}</div>
-                </div>
-              </div>
-
-              <div class="text-[11px] text-forestMuted bg-canvas/70 border border-oat rounded-xl px-3 py-2">
-                <strong>Latest DOE Grades Anecdotal:</strong> ${escapeHtml(s.lastAnecdotal)}
-              </div>
-
-              ${adminWarningHtml}
+              <button type="button" onclick="viewStudentAnecdotalsModal('${s.id}')" class="text-[11px] font-bold bg-surface hover:bg-sageSoft text-forest border border-oatDark px-2.5 py-1 rounded-xl transition">
+                📝 ${s.anecdotals} DOE Grades Anecdotal${s.anecdotals === 1 ? '' : 's'}
+              </button>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-oat">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="pingPriorSchoolSpoc('${s.id}')" class="text-xs font-bold bg-canvas hover:bg-amberSoft text-forest border border-oatDark px-3 py-2 rounded-xl transition">
-                  🏫 Ping Prior DBN
-                </button>
-                <button type="button" onclick="openParentMeetingHistoryModal('${s.id}')" class="text-xs font-bold bg-lavSoft/70 hover:bg-lavSoft text-lav border border-lavBorder px-3 py-2 rounded-xl transition">
-                  📂 History (${s.anecdotals}) &amp; Parent Meet
-                </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-surface border border-oat rounded-xl p-3">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-forestMuted block">Where Right Now</span>
+                <span class="font-semibold text-forest">${escapeHtml(s.periodNow)}</span>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="sendBarcodeToCascade('${s.barcode}')" class="text-xs font-bold bg-canvas hover:bg-oat text-forest border border-oatDark px-3 py-2 rounded-xl transition">
-                  ⚡ 1-Scan Cascade
-                </button>
-                <button type="button" onclick="logCombinedOasisAnecdotal('${s.id}')" class="text-xs font-bold bg-sage hover:bg-sageHover text-white px-3 py-2 rounded-xl transition">
-                  + Log Anecdotal
-                </button>
+              <div>
+                <span class="text-[10px] font-bold uppercase text-forestMuted block">Device Hub Barcode</span>
+                <span class="font-mono font-bold text-sage">${escapeHtml(s.barcode)}</span>
               </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase text-forestMuted block">Parent / Guardian Contact</span>
+                <span class="font-medium text-forest">${escapeHtml(s.parentPhone)} • ${escapeHtml(s.parentEmail)}</span>
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase text-forestMuted block">Prior School DBN</span>
+                <span class="font-medium text-forest">${escapeHtml(s.priorDbn)}</span>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-forestMuted">
+              <strong>Latest DOE Grades Tech Note:</strong> ${escapeHtml(s.lastAnecdotal)}
+            </div>
+
+            ${privacyFooter}
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="addQuickStudentAnecdotal('${s.id}')" class="text-xs font-bold bg-sage hover:bg-sageHover text-white px-3 py-1.5 rounded-xl transition">
+                + Log Combined Tech Anecdotal
+              </button>
+              <button type="button" onclick="pingPriorSchoolSpoc('${s.id}')" class="text-xs font-bold bg-surface hover:bg-oat text-forest border border-oatDark px-3 py-1.5 rounded-xl transition">
+                ✉️ Ping Prior DBN SPOC
+              </button>
+              <button type="button" onclick="sendBarcodeToCascade('${s.barcode}')" class="text-xs font-bold bg-amberSoft hover:bg-amberBorder/50 text-amberCalm border border-amberBorder px-3 py-1.5 rounded-xl transition">
+                💎 OORS Gem
+              </button>
             </div>
           </div>
         `;
@@ -2319,146 +2352,93 @@ Prior Tech Anecdotals on File: ${item.anecdotalCount}
     }
 
     function copyScopedRoleProposal() {
-      const spec = `Proposed NYCPS OASIS Permission Tier: "Scoped SPOC / Data Specialist Role"
-Problem Solved: With Student Profile sunsetting, standard Teacher OASIS permissions block non-rostered students, forcing schools either to bottleneck device/parent follow-ups through an AP/Secretary or over-assign Full School Admin access.
-
-Recommended Read-Only Scope (Schoolwide DBN):
-1. Current Student Schedule Locator (Period & Room right now)
-2. Parent / Guardian Phone Number, Email & Preferred Language
-3. Enrolling / Prior School DBN (for inter-school AMP & Device Hub transfer recovery)
-4. DOE Grades Tech/Device Anecdotal Count & Combined Tech Anecdotal Logger
-
-Remains Locked (NY Ed Law 2-d Data Minimization):
-- Clinical IEP / 504 narratives, disciplinary records, transcript/grade modification, and OORS final administrative sign-off.`;
+      const spec = `Proposed DIIT OASIS Permission Tier: "Scoped SPOC / School Data Specialist"\n\nProblem: With Student Profile sunsetting, Standard Teacher OASIS roles block SPOCs from looking up non-rostered students—forcing schools either to delay device recovery/parent outreach or grant over-privileged Full Admin OASIS access.\n\nRecommended Scoped Read-Only Fields (Schoolwide DBN):\n1. Current Student Schedule / Room Locator (to retrieve/swap devices cleanly)\n2. Parent/Guardian Phone, Email & Preferred Language\n3. Prior School DBN & Enrollment Transfer Date (for inter-school AMP/Device Hub recovery)\n4. DOE Grades Tech/Property Anecdotal Count & Combined Entry Hook\n\nHard-Locked Fields (NY Ed Law 2-d Data Minimization):\n- Clinical IEP / 504 narratives, disciplinary occurrence details, and transcript editing remain strictly restricted.`;
       copyTextToClipboard(spec);
-      showToast('📋 Copied DIIT Scoped SPOC / Data Specialist OASIS Role proposal!');
+      showToast('📋 Copied DIIT Scoped SPOC OASIS Role specification to clipboard!');
     }
 
-    function openParentMeetingHistoryModal(stuId) {
+    function viewStudentAnecdotalsModal(stuId) {
       const s = oasisStudents.find(x => x.id === stuId);
       if (!s) return;
-      if (!s.historyLog) {
-        s.historyLog = s.anecdotals > 0
-          ? [
-              s.lastAnecdotal,
-              ...(s.anecdotals > 1 ? ['10/14: Signed Student Device Loan Agreement verified; spare charger policy reviewed with family.'] : []),
-              ...(s.anecdotals > 2 ? ['09/22: Initial 1:1 Device Hub assignment verified at fall rollout.'] : [])
-            ]
-          : [];
-      }
-
-      const historyItemsHtml = s.historyLog.length
-        ? s.historyLog.map((entry, idx) => `
-            <div class="p-3 rounded-xl bg-canvas border border-oat text-xs text-forest flex items-start justify-between gap-2">
-              <span><strong>#${s.historyLog.length - idx}:</strong> ${escapeHtml(entry)}</span>
-              <span class="font-mono text-[10px] text-sage bg-sageSoft px-2 py-0.5 rounded-full shrink-0">DOE Grades</span>
-            </div>
-          `).join('')
-        : `<div class="p-3 rounded-xl bg-canvas border border-oat text-xs text-forestMuted">No prior DOE Grades tech anecdotals on file for this student yet.</div>`;
-
+      const catEntry = BARCODE_CATALOG[s.barcode];
+      const historyList = (catEntry?.anecdotalNotes || [s.lastAnecdotal]).filter(Boolean);
       openSanctuaryModal(
-        'Unified Parent Meeting & Anecdotal View',
-        `${s.cohortLabel} • ${s.barcode}`,
-        `<div class="space-y-3 text-xs">
-          <div class="p-3.5 rounded-2xl bg-sageSoft/50 border border-sageBorder space-y-1 text-forest">
-            <div><strong>Parent / Guardian Contact:</strong> ${escapeHtml(s.parentPhone)} • ${escapeHtml(s.parentEmail)}</div>
-            <div><strong>Current Schedule Locator:</strong> ${escapeHtml(s.periodNow)}</div>
-            <div><strong>Prior School DBN:</strong> ${escapeHtml(s.priorDbn)}</div>
-          </div>
-          <div class="space-y-1.5">
-            <div class="font-extrabold text-forest">All DOE Grades Tech Anecdotals on File (${s.historyLog.length}):</div>
-            ${historyItemsHtml}
-          </div>
-          <div class="pt-2 border-t border-oat space-y-1.5">
-            <label class="block font-bold text-forest">Log New DOE Grades Anecdotal During Meeting:</label>
-            <input id="modalNewAnecdotalInput" type="text" placeholder="e.g., Met with parent; issued loaner charger & reviewed Device Hub Loan Form" class="w-full rounded-xl bg-canvas border border-oatDark px-3 py-2 text-xs text-forest" />
-          </div>
-        </div>`,
-        `<button onclick="saveModalAnecdotal('${s.id}')" class="bg-sage hover:bg-sageHover text-white text-xs font-bold px-4 py-2 rounded-xl">✓ Save to DOE Grades History</button>`
+        'DOE Grades + Parent Meeting Context',
+        `${s.cohortLabel} — ${s.anecdotals} Tech Anecdotal(s) on File`,
+        `<div class="p-3.5 rounded-2xl bg-canvas border border-oat space-y-1 text-xs">
+           <div><strong>Device Barcode:</strong> <span class="font-mono">${escapeHtml(s.barcode)}</span> (${escapeHtml(s.model)})</div>
+           <div><strong>Parent / Guardian:</strong> ${escapeHtml(s.parentPhone)} • ${escapeHtml(s.parentEmail)}</div>
+           <div><strong>Prior School Context:</strong> ${escapeHtml(s.priorDbn)}</div>
+         </div>
+         <div class="space-y-2">
+           <div class="text-xs font-extrabold text-forest">Unified DOE Grades Tech Anecdotal History (Ready when a parent comes in to meet):</div>
+           ${historyList.length
+             ? historyList.map(n => `<div class="p-2.5 rounded-xl bg-surface border border-oatDark text-xs text-forest">• ${escapeHtml(n)}</div>`).join('')
+             : `<div class="p-2.5 rounded-xl bg-surface border border-oatDark text-xs text-forestMuted">No prior tech anecdotals recorded yet.</div>`}
+         </div>`
       );
     }
 
-    function saveModalAnecdotal(stuId) {
+    function addQuickStudentAnecdotal(stuId) {
       const s = oasisStudents.find(x => x.id === stuId);
-      const inp = document.getElementById('modalNewAnecdotalInput');
-      if (!s || !inp || !inp.value.trim()) {
-        showToast('Enter a short anecdotal note first.');
-        return;
+      if (!s) return;
+      const stamp = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' });
+      const note = `${stamp}: Verified ${s.barcode} loan status & logged family contact check in Sanctuary`;
+      s.anecdotals += 1;
+      s.lastAnecdotal = note;
+      if (BARCODE_CATALOG[s.barcode]) {
+        BARCODE_CATALOG[s.barcode].anecdotalCount += 1;
+        BARCODE_CATALOG[s.barcode].anecdotalNotes.unshift(note);
       }
-      const cleanNote = scrubPiiText(inp.value.trim()).sanitized;
-      const dateTag = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' });
-      const entry = `${dateTag}: ${cleanNote}`;
-      if (!s.historyLog) s.historyLog = s.anecdotals > 0 ? [s.lastAnecdotal] : [];
-      s.historyLog.unshift(entry);
-      s.anecdotals = s.historyLog.length;
-      s.lastAnecdotal = entry;
       renderOasisStudentCards();
-      closeSanctuaryModal();
-      showToast(`📝 Saved DOE Grades Anecdotal (#${s.anecdotals}) without switching portals!`);
+      triggerBarcodeCascade();
+      showToast(`✓ Logged DOE Grades Tech Anecdotal for ${s.cohortLabel} (${s.barcode})!`);
     }
 
     function pingPriorSchoolSpoc(stuId) {
       const s = oasisStudents.find(x => x.id === stuId);
       if (!s) return;
-      const dbnCode = s.priorDbn.split(' ')[0];
-      const msg = `Subject: Inter-School AMP / Device Hub Transfer Inquiry (${dbnCode} -> 14K404) — Barcode ${s.barcode}\n\nHi ${dbnCode} SPOC Colleague,\n\nA student recently transferred from ${dbnCode} to P.S./M.S. 404 (14K404) regarding device barcode ${s.barcode} (${s.model}). Could you release AMP / Device Hub custody to 14K404 (or confirm if the unit was returned to your Main Office)?\n\nThanks so much for saving us both extra emails!\nSPOC — DBN 14K404`;
+      const msg = `Subject: Inter-School AMP & Device Hub Transfer Release Request — Asset ${s.barcode}\n\nHi SPOC / APO at ${s.priorDbn},\n\nA student who recently transferred to DBN 14K404 has device inquiry / asset ${s.barcode} (${s.model}) associated with your school's inventory. Could you confirm whether ${s.barcode} should be transferred in AMP to DBN 14K404 or returned to your Main Office?\n\nThank you!\nSPOC • DBN 14K404`;
       copyTextToClipboard(msg);
-      showToast(`🏫 Copied transfer inquiry email for ${dbnCode} SPOC!`);
-    }
-
-    function logCombinedOasisAnecdotal(stuId) {
-      const s = oasisStudents.find(x => x.id === stuId);
-      if (!s) return;
-      const t = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' });
-      const entry = `${t}: Device ${s.barcode} follow-up & parent contact logged via SPOC Sanctuary`;
-      if (!s.historyLog) s.historyLog = s.anecdotals > 0 ? [s.lastAnecdotal] : [];
-      s.historyLog.unshift(entry);
-      s.anecdotals = s.historyLog.length;
-      s.lastAnecdotal = entry;
-      renderOasisStudentCards();
-      showToast(`📝 Logged DOE Grades Tech Anecdotal (#${s.anecdotals}) for ${s.barcode} — zero portal bouncing!`);
+      showToast(`✉️ Copied transfer inquiry email for prior school (${s.priorDbn})!`);
     }
 
     // =====================================================================
     // WORKSPACE 4: INVISIBLE WORK ('OTHER DUTIES')
     // =====================================================================
     function computeInvisibleRollup() {
-      const totals = {
-        allCount: invisibleTasks.length,
-        totalMinutes: 0,
-        byCat: {
-          MAINT: { count: 0, mins: 0 },
-          EMAIL: { count: 0, mins: 0 },
-          WALKUP: { count: 0, mins: 0 },
-          OASIS: { count: 0, mins: 0 },
-          OPS: { count: 0, mins: 0 }
-        }
-      };
-      invisibleTasks.forEach(t => {
-        const m = Math.max(1, Number(t.minutes) || 15);
-        const c = totals.byCat[t.category] ? t.category : 'MAINT';
-        totals.totalMinutes += m;
-        totals.byCat[c].count += 1;
-        totals.byCat[c].mins += m;
+      let totalMinutes = 0;
+      let openCount = 0;
+      let doneCount = 0;
+      const byCat = {};
+      Object.keys(TASK_CATEGORIES).forEach(k => {
+        byCat[k] = { count: 0, minutes: 0 };
       });
-      return totals;
+
+      invisibleTasks.forEach(t => {
+        const mins = Number(t.minutes) || 0;
+        totalMinutes += mins;
+        if (t.status === 'DONE') doneCount += 1;
+        else openCount += 1;
+        const ck = byCat[t.category] ? t.category : 'MAINT';
+        byCat[ck].count += 1;
+        byCat[ck].minutes += mins;
+      });
+
+      return { totalMinutes, allCount: invisibleTasks.length, openCount, doneCount, byCat };
     }
 
     function addInvisibleTaskEntry({ desc, category, room, minutes, status, source }) {
-      const cleanDesc = scrubPiiText(desc).sanitized;
-      const cleanRoom = scrubPiiText(room || 'School Building').sanitized;
-      const mins = Math.max(1, parseInt(minutes, 10) || 15);
-      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
+      const nowStr = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
       invisibleTasks.unshift({
-        id: 'it_' + Date.now() + Math.random().toString(36).slice(2, 5),
-        desc: cleanDesc,
+        id: 'it_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+        desc,
         category: TASK_CATEGORIES[category] ? category : 'MAINT',
-        room: cleanRoom,
-        minutes: mins,
+        room: room || 'DBN 14K404',
+        minutes: Math.max(1, Number(minutes) || 15),
         status: status || 'DONE',
-        createdAt: `Today • ${timeStr}`,
-        source: source || 'Work Log'
+        createdAt: `Today • ${nowStr}`,
+        source: source || 'Quick Log'
       });
       saveInvisibleTasks();
       refreshAllInvisibleWorkUI();
@@ -2466,112 +2446,157 @@ Remains Locked (NY Ed Law 2-d Data Minimization):
 
     function quickTemplateLog(desc, category, room, minutes) {
       addInvisibleTaskEntry({ desc, category, room, minutes, status: 'DONE', source: '1-Click Chip' });
-      showToast(`📋 Logged "${desc}" (${minutes}m) to Invisible Work!`);
+      showToast(`📋 Logged "${desc}" (+${minutes}m) to Invisible Work!`);
     }
 
     function handleHomeQuickTaskSubmit(e) {
       e.preventDefault();
-      const d = document.getElementById('homeTaskDesc');
-      if (!d.value.trim()) return;
-      const cat = document.getElementById('homeTaskCat').value;
-      const mins = document.getElementById('homeTaskMins').value;
-      addInvisibleTaskEntry({ desc: d.value.trim(), category: cat, room: 'Building Quick-Log', minutes: mins, status: 'DONE', source: 'Overview Quick-Log' });
-      d.value = '';
-      showToast(`📋 Logged ${mins}m unticketed work to Invisible Hat Tracker!`);
+      const descEl = document.getElementById('homeTaskDesc');
+      const catEl = document.getElementById('homeTaskCat');
+      const minsEl = document.getElementById('homeTaskMins');
+      if (!descEl.value.trim()) return;
+
+      const mins = Number(minsEl.value) || 15;
+      addInvisibleTaskEntry({
+        desc: descEl.value.trim(),
+        category: catEl.value,
+        room: 'Schoolwide / Quick Log',
+        minutes: mins,
+        status: 'DONE',
+        source: 'Overview Bar'
+      });
+      descEl.value = '';
+      showToast(`📋 Saved unticketed task (+${mins}m) to Invisible Work & Principal Snapshot!`);
     }
 
     function selectTimePill(mins) {
       document.getElementById('fullTaskCustomMins').value = mins;
-      document.querySelectorAll('.time-pill').forEach(b => {
-        b.className = Number(b.dataset.mins) === mins
-          ? 'time-pill bg-sage text-white border border-sage text-xs font-mono font-bold px-2.5 py-1 rounded-lg'
-          : 'time-pill bg-surface border border-oatDark text-forest text-xs font-mono font-semibold px-2.5 py-1 rounded-lg';
+      document.querySelectorAll('.time-pill').forEach(btn => {
+        if (Number(btn.dataset.mins) === Number(mins)) {
+          btn.className = 'time-pill bg-sage text-white border border-sage text-xs font-mono font-bold px-2.5 py-1 rounded-lg';
+        } else {
+          btn.className = 'time-pill bg-surface border border-oatDark text-forest text-xs font-mono font-semibold px-2.5 py-1 rounded-lg';
+        }
       });
     }
 
     function handleFullTaskSubmit(e) {
       e.preventDefault();
-      const d = document.getElementById('fullTaskDesc');
-      if (!d.value.trim()) return;
+      const descEl = document.getElementById('fullTaskDesc');
+      const catEl = document.getElementById('fullTaskCat');
+      const roomEl = document.getElementById('fullTaskRoom');
+      const statusEl = document.getElementById('fullTaskStatus');
+      const minsEl = document.getElementById('fullTaskCustomMins');
+      if (!descEl.value.trim()) return;
+
+      const mins = Math.max(1, Number(minsEl.value) || 15);
       addInvisibleTaskEntry({
-        desc: d.value.trim(),
-        category: document.getElementById('fullTaskCat').value,
-        room: document.getElementById('fullTaskRoom').value || 'School Building',
-        minutes: document.getElementById('fullTaskCustomMins').value || 15,
-        status: document.getElementById('fullTaskStatus').value,
+        desc: descEl.value.trim(),
+        category: catEl.value,
+        room: roomEl.value.trim() || 'DBN 14K404',
+        minutes: mins,
+        status: statusEl.value,
         source: 'Invisible Work Tab'
       });
-      d.value = '';
-      document.getElementById('fullTaskRoom').value = '';
-      showToast('📋 Saved to Invisible Work & rolled into Principal Snapshot!');
-    }
-
-    function toggleInvisibleTaskStatus(id) {
-      const item = invisibleTasks.find(t => t.id === id);
-      if (!item) return;
-      item.status = item.status === 'DONE' ? 'TODO' : 'DONE';
-      saveInvisibleTasks();
-      refreshAllInvisibleWorkUI();
-    }
-
-    function deleteInvisibleTask(id) {
-      invisibleTasks = invisibleTasks.filter(t => t.id !== id);
-      saveInvisibleTasks();
-      refreshAllInvisibleWorkUI();
-    }
-
-    function convertTaskToMultiHub(id) {
-      const item = invisibleTasks.find(t => t.id === id);
-      if (!item) return;
-      switchWorkspace('supporthub');
-      document.getElementById('pfCategory').value = 'Classroom AV / SmartBoard / Printer';
-      document.getElementById('pfRoom').value = item.room;
-      document.getElementById('pfSymptom').value = `${item.desc} (Local SPOC triage completed for ${item.minutes}m; pushing to SupportHub & ServiceHub for FTS dispatch).`;
-      document.getElementById('destSupportHub').checked = true;
-      document.getElementById('destServiceHub').checked = true;
-      updatePreFlightPreview();
-      showToast('🎫 Converted unticketed task into Multi-Hub (SupportHub + ServiceHub) submission!');
-    }
-
-    function resetSampleInvisibleTasks() {
-      invisibleTasks = JSON.parse(JSON.stringify(DEFAULT_INVISIBLE_TASKS));
-      saveInvisibleTasks();
-      refreshAllInvisibleWorkUI();
-      showToast('↻ Restored sample Invisible Work log.');
+      descEl.value = '';
+      roomEl.value = '';
+      showToast(`✓ Logged ${mins}m unticketed SPOC work!`);
     }
 
     function setTaskStatusFilter(st) {
       activeTaskStatusFilter = st;
-      document.querySelectorAll('.task-st-pill').forEach(b => {
-        b.className = b.dataset.st === st
+      document.querySelectorAll('.task-st-pill').forEach(btn => {
+        btn.className = btn.dataset.st === st
           ? 'task-st-pill bg-forest text-white text-xs font-bold px-3 py-1.5 rounded-full'
           : 'task-st-pill bg-canvas text-forest border border-oatDark text-xs font-semibold px-3 py-1.5 rounded-full';
       });
       renderInvisibleTasksList();
     }
 
+    function toggleInvisibleTaskStatus(taskId) {
+      const t = invisibleTasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.status = t.status === 'DONE' ? 'TODO' : 'DONE';
+      saveInvisibleTasks();
+      refreshAllInvisibleWorkUI();
+      showToast(t.status === 'DONE' ? '✓ Marked school task complete!' : '⏳ Moved back to Open Queue.');
+    }
+
+    function convertInvisibleTaskToTicket(taskId) {
+      const t = invisibleTasks.find(x => x.id === taskId);
+      if (!t) return;
+      switchWorkspace('supporthub');
+      document.getElementById('pfCategory').value = 'Classroom AV / SmartBoard / Printer';
+      document.getElementById('pfRoom').value = t.room || '2nd Fl • Rm 208';
+      document.getElementById('pfSymptom').value = `${t.desc} (Local SPOC triage completed: ${t.minutes}m; escalating for FTS hardware dispatch).`;
+      updatePreFlightPreview();
+      showToast('🎫 Loaded task into Multi-Hub Dispatcher with your pre-saved room & FTS schedule!');
+    }
+
+    function deleteInvisibleTask(taskId) {
+      invisibleTasks = invisibleTasks.filter(x => x.id !== taskId);
+      saveInvisibleTasks();
+      refreshAllInvisibleWorkUI();
+      showToast('Removed entry from Invisible Work log.');
+    }
+
+    function resetSampleInvisibleTasks() {
+      invisibleTasks = JSON.parse(JSON.stringify(DEFAULT_INVISIBLE_TASKS));
+      saveInvisibleTasks();
+      refreshAllInvisibleWorkUI();
+      showToast('Restored sample Invisible Work entries.');
+    }
+
+    function exportInvisibleWorkCsv() {
+      const rows = [
+        ['DBN', 'LoggedWhen', 'Status', 'Category', 'RoomOrStaff', 'Minutes', 'Description', 'Source'],
+        ...invisibleTasks.map(t => [
+          '14K404',
+          t.createdAt,
+          t.status,
+          TASK_CATEGORIES[t.category]?.label || t.category,
+          t.room,
+          t.minutes,
+          t.desc,
+          t.source
+        ])
+      ];
+      downloadCsvFile('14K404_SPOC_Invisible_Work_PerSession_Log.csv', rows);
+      showToast('📥 Exported Per-Session Invisible Work CSV!');
+    }
+
     function refreshAllInvisibleWorkUI() {
       const r = computeInvisibleRollup();
-      document.getElementById('tasksCountPill').textContent = r.allCount;
-      document.getElementById('homeTasksLinkCount').textContent = r.allCount;
-      document.getElementById('kpiInvisibleHours').textContent = formatMinutes(r.totalMinutes);
-      document.getElementById('kpiInvisibleCount').textContent = `(${r.allCount} logged)`;
+      const fmtTotal = formatMinutes(r.totalMinutes);
+
+      const kpiHrs = document.getElementById('kpiInvisibleHours');
+      const kpiCnt = document.getElementById('kpiInvisibleCount');
+      const homeCnt = document.getElementById('homeTasksLinkCount');
+      const dockPill = document.getElementById('tasksCountPill');
+      const sideBadge = document.getElementById('snapshotSideHoursBadge');
+
+      if (kpiHrs) kpiHrs.textContent = fmtTotal;
+      if (kpiCnt) kpiCnt.textContent = `(${r.allCount} logged)`;
+      if (homeCnt) homeCnt.textContent = r.allCount;
+      if (dockPill) dockPill.textContent = r.allCount;
+      if (sideBadge) sideBadge.textContent = `${fmtTotal} invisible work`;
 
       const grid = document.getElementById('invisibleCategorySummaryGrid');
       if (grid) {
-        grid.innerHTML = Object.values(TASK_CATEGORIES).map(c => {
-          const st = r.byCat[c.key] || { count: 0, mins: 0 };
+        grid.innerHTML = Object.values(TASK_CATEGORIES).map(cat => {
+          const stat = r.byCat[cat.key] || { count: 0, minutes: 0 };
           return `
             <div class="p-3.5 rounded-2xl bg-canvas border border-oat space-y-1">
               <div class="flex items-center justify-between text-xs">
-                <span class="font-bold text-forest">${c.icon} ${escapeHtml(c.short)}</span>
-                <span class="font-mono text-[11px] text-forestMuted">${st.count}x</span>
+                <span class="font-bold text-forest">${cat.icon} ${escapeHtml(cat.short)}</span>
+                <span class="font-mono text-[11px] font-bold text-sage">${formatMinutes(stat.minutes)}</span>
               </div>
-              <div class="font-mono text-base font-extrabold text-sage">${formatMinutes(st.mins)}</div>
+              <div class="text-[11px] text-forestMuted">${stat.count} unticketed item${stat.count === 1 ? '' : 's'}</div>
             </div>
           `;
         }).join('');
       }
+
       renderInvisibleTasksList();
       refreshPrincipalSnapshotUI();
     }
@@ -2579,54 +2604,51 @@ Remains Locked (NY Ed Law 2-d Data Minimization):
     function renderInvisibleTasksList() {
       const box = document.getElementById('invisibleTasksListContainer');
       if (!box) return;
-      const catF = document.getElementById('taskCatFilterSelect')?.value || 'ALL';
+      const catFilt = document.getElementById('taskCatFilterSelect')?.value || 'ALL';
       const q = (document.getElementById('taskSearchInput')?.value || '').toLowerCase().trim();
 
-      const list = invisibleTasks.filter(t => {
+      const filtered = invisibleTasks.filter(t => {
         if (activeTaskStatusFilter === 'OPEN' && t.status === 'DONE') return false;
         if (activeTaskStatusFilter === 'DONE' && t.status !== 'DONE') return false;
-        if (catF !== 'ALL' && t.category !== catF) return false;
+        if (catFilt !== 'ALL' && t.category !== catFilt) return false;
         if (q && !(t.desc.toLowerCase().includes(q) || (t.room || '').toLowerCase().includes(q))) return false;
         return true;
       });
 
-      if (list.length === 0) {
-        box.innerHTML = `<div class="p-6 rounded-2xl bg-canvas border border-oat text-center text-xs text-forestMuted">No matching invisible work entries.</div>`;
+      if (!filtered.length) {
+        box.innerHTML = `<div class="p-6 rounded-2xl bg-canvas border border-oat text-center text-xs text-forestMuted">No unticketed tasks match this filter yet.</div>`;
         return;
       }
 
-      box.innerHTML = list.map(t => {
-        const meta = TASK_CATEGORIES[t.category] || TASK_CATEGORIES.MAINT;
+      box.innerHTML = filtered.map(t => {
+        const cat = TASK_CATEGORIES[t.category] || TASK_CATEGORIES.MAINT;
         const isDone = t.status === 'DONE';
         return `
-          <div class="p-4 rounded-2xl border ${isDone ? 'bg-surface border-oat' : 'bg-amberSoft/40 border-amberBorder'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="p-3.5 rounded-2xl bg-surface border border-oatDark flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-canvas/60 transition">
             <div class="flex items-start gap-3">
-              <button onclick="toggleInvisibleTaskStatus('${t.id}')" class="mt-0.5 w-6 h-6 rounded-lg border ${isDone ? 'bg-sage border-sage text-white' : 'bg-surface border-oatDark text-transparent'} flex items-center justify-center text-xs font-bold shrink-0">✓</button>
+              <button type="button" onclick="toggleInvisibleTaskStatus('${t.id}')" class="mt-0.5 w-6 h-6 rounded-lg border ${isDone ? 'bg-sage border-sage text-white' : 'bg-canvas border-oatDark text-transparent'} flex items-center justify-center font-bold text-xs shrink-0" title="Toggle Done / Open">
+                ✓
+              </button>
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-[10px] font-bold border px-2 py-0.5 rounded-full ${meta.badgeClass}">${meta.icon} ${escapeHtml(meta.label)}</span>
-                  <span class="font-mono text-[10px] font-bold bg-canvas border border-oatDark px-2 py-0.5 rounded-full">${t.minutes}m</span>
-                  <span class="font-mono text-[10px] text-forestMuted">📍 ${escapeHtml(t.room)} • ${escapeHtml(t.createdAt)}</span>
+                  <span class="text-[10px] font-bold border px-2 py-0.5 rounded-full ${cat.badgeClass}">${cat.icon} ${escapeHtml(cat.short)}</span>
+                  <span class="font-mono text-[11px] font-bold text-forest bg-canvas border border-oat px-2 py-0.5 rounded-md">${t.minutes}m</span>
+                  <span class="text-[11px] font-semibold text-forestMuted">${escapeHtml(t.room)} • ${escapeHtml(t.createdAt)}</span>
                 </div>
-                <p class="text-xs sm:text-sm font-bold text-forest">${escapeHtml(t.desc)}</p>
+                <p class="text-xs sm:text-sm font-semibold text-forest ${isDone ? '' : 'text-terra'}">${escapeHtml(t.desc)}</p>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0 pl-9 sm:pl-0">
-              <button onclick="convertTaskToMultiHub('${t.id}')" class="text-[11px] font-bold text-sage bg-canvas hover:bg-sageSoft border border-oatDark px-3 py-1.5 rounded-xl transition">
-                🎫 Convert to Multi-Hub Ticket
+            <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+              <button type="button" onclick="convertInvisibleTaskToTicket('${t.id}')" class="text-[11px] font-bold bg-canvas hover:bg-sageSoft text-forest hover:text-sage border border-oatDark px-2.5 py-1.5 rounded-xl transition">
+                🎫 Convert to Ticket
               </button>
-              <button onclick="deleteInvisibleTask('${t.id}')" class="text-xs font-bold text-forestMuted hover:text-terra px-2 py-1">✕</button>
+              <button type="button" onclick="deleteInvisibleTask('${t.id}')" class="text-[11px] font-bold text-forestMuted hover:text-terra px-2 py-1.5 rounded-xl">
+                ✕
+              </button>
             </div>
           </div>
         `;
       }).join('');
-    }
-
-    function exportInvisibleWorkCsv() {
-      const headers = ['DBN,Created,Status,Category,Minutes,RoomOrStaff,Description'];
-      const rows = invisibleTasks.map(t => `"14K404","${t.createdAt}","${t.status}","${t.category}","${t.minutes}","${(t.room || '').replace(/"/g, '""')}","${t.desc.replace(/"/g, '""')}"`);
-      downloadCsvFile('14K404_SPOC_Invisible_Work_PerSession.csv', headers.concat(rows).join('\n'));
-      showToast('📥 Exported Invisible Work CSV for per-session documentation!');
     }
 
     // =====================================================================
@@ -2634,217 +2656,332 @@ Remains Locked (NY Ed Law 2-d Data Minimization):
     // =====================================================================
     function handlePfCategoryChange() {
       const cat = document.getElementById('pfCategory').value;
-      if (cat === 'Lost / Stolen Barcode + OORS') {
+      if (cat.includes('OORS')) {
         document.getElementById('destOorsPacket').checked = true;
       }
       updatePreFlightPreview();
     }
 
-    function getSelectedMultiHubTargets() {
+    function updatePreFlightPreview() {
+      const primary = document.getElementById('profPrimary')?.value || 'J. Morales (Rm 208)';
+      const backup = document.getElementById('profBackup')?.value || 'M. Chen (Main Off)';
+      const ftsDay = document.getElementById('profFtsDay')?.value || 'Wednesdays';
+      const hours = document.getElementById('profHours')?.value || 'Per 4 & Per 7';
+
+      const ftsLbl = document.getElementById('ftsDayLabel');
+      if (ftsLbl) ftsLbl.textContent = ftsDay.split('(')[0].trim() || 'Wednesdays';
+
       const targets = [];
       if (document.getElementById('destSupportHub')?.checked) targets.push('SupportHub');
       if (document.getElementById('destServiceHub')?.checked) targets.push('ServiceHub');
       if (document.getElementById('destDeviceHub')?.checked) targets.push('Device Hub');
       if (document.getElementById('destOorsPacket')?.checked) targets.push('OORS Admin Handoff');
-      if (document.getElementById('destEurekaDeflect')?.checked) targets.push('Eureka Staff Note');
-      return targets.length ? targets : ['SupportHub'];
-    }
 
-    function updatePreFlightPreview() {
-      const targets = getSelectedMultiHubTargets();
-      const cat = document.getElementById('pfCategory').value;
-      const serial = document.getElementById('pfSerial').value.trim();
-      const room = document.getElementById('pfRoom').value.trim();
-      const symptom = document.getElementById('pfSymptom').value.trim();
-      const primary = document.getElementById('profPrimary').value.trim();
-      const backup = document.getElementById('profBackup').value.trim();
-      const ftsDay = document.getElementById('profFtsDay').value.trim();
-      const hours = document.getElementById('profHours').value.trim();
+      const targetStr = targets.length ? targets.join(' + ') : 'SupportHub';
+      const hint = document.getElementById('pfRoutingHint');
+      if (hint) hint.textContent = `Targets: ${targetStr}`;
 
-      document.getElementById('ftsDayLabel').textContent = ftsDay.split(' ')[0] || 'Wednesdays';
-      document.getElementById('pfRoutingHint').textContent = 'Targets: ' + targets.join(' + ');
+      const cat = document.getElementById('pfCategory')?.value || 'AppleCare+ iPad Repair';
+      const serial = document.getElementById('pfSerial')?.value || 'NYC-IP-44182';
+      const room = document.getElementById('pfRoom')?.value || '2nd Fl • Rm 208';
+      const symptom = document.getElementById('pfSymptom')?.value || '';
+      const includeEureka = document.getElementById('destEurekaDeflect')?.checked;
+      const includeOors = document.getElementById('destOorsPacket')?.checked;
 
       const header = syncArchMode === 'phase2'
-        ? `[PHASE 2 BI-DIRECTIONAL MULTI-HUB DISPATCH — DBN 14K404]`
-        : `[PHASE 1 PRE-FLIGHT PACKET — DBN 14K404]`;
+        ? `[PHASE 2 BI-DIRECTIONAL DISPATCH → ${targetStr.toUpperCase()}]`
+        : `[PHASE 1 PRE-FLIGHT PACKET — READY FOR ${targetStr.toUpperCase()}]`;
 
-      let extraBlocks = '';
-      if (targets.includes('OORS Admin Handoff')) {
-        extraBlocks += `\n[OORS GEM ADMIN HANDOFF]: Auto-staged OORS property narrative for ${serial} queued for Principal/AP filing.`;
+      const lines = [
+        header,
+        `DBN: 14K404 (BTO Brooklyn) | Category: ${cat}`,
+        `Asset Barcode / Serial: ${serial} | Exact Location: ${room}`,
+        `Primary Contact: ${primary} | Backup Contact: ${backup}`,
+        `FTS Visit Window: ${ftsDay} | Room Access Hours: ${hours}`,
+        `Triage & Symptom: ${symptom}`
+      ];
+
+      if (includeOors) {
+        lines.push(`OORS Gem Packet: Auto-staged occurrence summary for Principal/AP filing (${serial}).`);
       }
-      if (targets.includes('Eureka Staff Note')) {
-        extraBlocks += `\n[EUREKA SELF-SERVICE NOTE]: Staff notified of https://selfservice.schools.nyc & Teams Eureka warranty/password bot.`;
+      if (includeEureka) {
+        lines.push(`Staff Self-Service Note: Verified non-password/Eureka hardware issue requiring technician action.`);
       }
 
-      document.getElementById('pfPayloadOutput').textContent = `${header}
-Connected Destinations: ${targets.join(' | ')}
-Category: ${cat} | Barcode / Serial: ${serial}
-Floor & Room: ${room}
-Primary SPOC: ${primary} | Backup: ${backup}
-FTS Window: ${ftsDay} | Bell Access Hours: ${hours}
-Triage & Action: ${symptom}${extraBlocks}`;
+      const out = document.getElementById('pfPayloadOutput');
+      if (out) out.textContent = lines.join('\n');
     }
 
     function copyAndLogPreFlight() {
-      const payload = document.getElementById('pfPayloadOutput').textContent;
-      const targets = getSelectedMultiHubTargets();
-      const cat = document.getElementById('pfCategory').value;
-      const serial = document.getElementById('pfSerial').value.trim();
-      copyTextToClipboard(payload);
+      const payload = document.getElementById('pfPayloadOutput')?.textContent || '';
+      const cat = document.getElementById('pfCategory')?.value || 'Multi-Hub Dispatch';
+      const serial = document.getElementById('pfSerial')?.value || 'Asset';
 
-      const id = 'MH-' + Math.floor(4105000 + Math.random() * 4999);
+      const hubs = [];
+      if (document.getElementById('destSupportHub')?.checked) hubs.push('SupportHub');
+      if (document.getElementById('destServiceHub')?.checked) hubs.push('ServiceHub');
+      if (document.getElementById('destDeviceHub')?.checked) hubs.push('Device Hub');
+      if (document.getElementById('destOorsPacket')?.checked) hubs.push('OORS Draft');
+
+      const newId = 'MH-' + Math.floor(4200000 + Math.random() * 8999);
       supportTickets.unshift({
-        id,
+        id: newId,
         title: `${cat} — ${serial}`,
-        hubs: targets,
+        hubs: hubs.length ? hubs : ['SupportHub'],
         daysOpen: 0,
-        status: syncArchMode === 'phase2' ? `🚀 Pushed to ${targets.length} Connected Hubs` : '📥 Pre-Flight Copied',
+        status: syncArchMode === 'phase2' ? '🚀 Pushed Live Across Selected Hubs' : '📥 Pre-Flight Copied & Logged',
         overSla: false
       });
+
+      copyTextToClipboard(payload);
       renderSupportTickets();
       refreshPrincipalSnapshotUI();
-      showToast(syncArchMode === 'phase2' ? `🚀 Pushed ${id} out to ${targets.join(', ')}!` : `📋 Copied Pre-Flight packet & logged ${id}!`);
+      showToast(syncArchMode === 'phase2'
+        ? `🚀 Dispatched ${newId} across ${(hubs.length ? hubs : ['SupportHub']).join(', ')}!`
+        : `📋 Copied Pre-Flight packet & tracked ${newId}!`);
     }
 
     function renderSupportTickets() {
       const box = document.getElementById('shTicketsList');
-      document.getElementById('shOpenPill').textContent = supportTickets.length;
-      document.getElementById('kpiShCount').textContent = `${supportTickets.length} Open`;
+      const pill = document.getElementById('shOpenPill');
+      const kpi = document.getElementById('kpiShCount');
+      if (pill) pill.textContent = supportTickets.length;
+      if (kpi) kpi.textContent = `${supportTickets.length} Open`;
+      if (!box) return;
 
       box.innerHTML = supportTickets.map(t => `
-        <div class="p-3.5 rounded-2xl border ${t.overSla ? 'bg-terraSoft/65 border-terraBorder' : 'bg-canvas/85 border-oat'} space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-xs font-bold text-forest">${escapeHtml(t.id)}</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${t.overSla ? 'bg-terra text-white' : 'bg-surface border border-oatDark text-forestMuted'}">
-              ${t.overSla ? `⏳ ${t.daysOpen}d (>5d SLA)` : `${t.daysOpen}d • Synced`}
-            </span>
+        <div class="p-3.5 rounded-2xl border ${t.overSla ? 'bg-terraSoft/45 border-terraBorder' : 'bg-canvas border-oat'} space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-mono text-xs font-extrabold text-forest">${escapeHtml(t.id)}</span>
+                ${t.overSla
+                  ? `<span class="text-[10px] font-bold bg-terra text-white px-2 py-0.5 rounded-full">${t.daysOpen}d Open • &gt;5d SLA</span>`
+                  : `<span class="text-[10px] font-semibold bg-surface border border-oatDark text-forestMuted px-2 py-0.5 rounded-full">${t.daysOpen === 0 ? 'Just Now' : t.daysOpen + 'd Open'}</span>`}
+              </div>
+              <div class="text-xs font-bold text-forest mt-1">${escapeHtml(t.title)}</div>
+            </div>
           </div>
-          <div class="text-xs font-bold text-forest">${escapeHtml(t.title)}</div>
           <div class="flex flex-wrap gap-1">
-            ${(t.hubs || ['SupportHub']).map(h => `<span class="text-[10px] font-mono bg-surface border border-oatDark px-1.5 py-0.5 rounded text-sage font-semibold">✓ ${escapeHtml(h)}</span>`).join('')}
+            ${(t.hubs || []).map(h => `<span class="text-[10px] font-mono bg-surface border border-oatDark px-2 py-0.5 rounded-md text-forestMuted">${escapeHtml(h)}</span>`).join('')}
           </div>
-          <div class="flex items-center justify-between text-[11px] text-forestMuted pt-0.5">
-            <span>${escapeHtml(t.status)}</span>
-            ${t.overSla ? `<button onclick="openBtoEscalationModal('${t.id}')" class="font-extrabold text-terra underline">Escalate to BTO →</button>` : ''}
+          <div class="flex items-center justify-between gap-2 pt-1 text-[11px]">
+            <span class="${t.overSla ? 'text-terra font-bold' : 'text-sage font-semibold'}">${escapeHtml(t.status)}</span>
+            ${t.overSla
+              ? `<button type="button" onclick="escalateTicketToBto('${t.id}')" class="bg-terra hover:opacity-95 text-white font-bold px-2.5 py-1 rounded-xl text-[11px]">⚡ Escalate to BTO</button>`
+              : ''}
           </div>
         </div>
       `).join('');
     }
 
-    function openBtoEscalationModal(id) {
-      const tk = supportTickets.find(t => t.id === id) || supportTickets[0];
-      const note = `Subject: [SLA Escalation >5 Biz Days] DBN 14K404 — ${tk.id} (${tk.title})\n\nHello BTO Brooklyn Team,\n\nRequesting 5-day SLA escalation on ${tk.id} (open ${tk.daysOpen} business days across ${(tk.hubs || []).join(' & ')}).\n• Contacts: ${document.getElementById('profPrimary').value} / Backup: ${document.getElementById('profBackup').value}\n• Room Access: ${document.getElementById('profHours').value}\n\nThank you!`;
-      openSanctuaryModal(
-        '5-Day BTO SLA Escalation',
-        `Escalate ${tk.id} to BTO Brooklyn`,
-        `<pre id="btoModalPre" class="font-mono text-[11px] bg-canvas border border-oatDark rounded-2xl p-4 whitespace-pre-wrap text-forest">${escapeHtml(note)}</pre>`,
-        `<button onclick="copyElementText('btoModalPre', 'BTO Brooklyn escalation email copied!')" class="bg-terra text-white text-xs font-bold px-4 py-2 rounded-xl">📋 Copy BTO Email</button>`
-      );
+    function escalateTicketToBto(ticketId) {
+      const t = supportTickets.find(x => x.id === ticketId);
+      if (!t) return;
+      const primary = document.getElementById('profPrimary')?.value || 'J. Morales';
+      const hours = document.getElementById('profHours')?.value || 'Per 4 & Per 7';
+      const emailDraft = `Subject: BTO Brooklyn 5-Day SLA Escalation Request — ${t.id} (DBN 14K404)\n\nHi BTO Brooklyn Field Tech Leadership,\n\nRequesting regional SLA escalation for ticket ${t.id} (${t.title}), open ${t.daysOpen} business days (>5-day SLA threshold).\n• School: DBN 14K404\n• Primary SPOC Contact: ${primary}\n• Room Availability Window: ${hours}\n\nThank you for helping restore classroom instruction!`;
+      copyTextToClipboard(emailDraft);
+      t.overSla = false;
+      t.status = '✓ Escalated to BTO Brooklyn Lead (Email Copied)';
+      renderSupportTickets();
+      showToast(`⚡ Copied BTO Brooklyn SLA escalation email for ${ticketId}!`);
     }
 
     // =====================================================================
-    // WORKSPACE 6: GEMINI COPILOT (2-D SCRUBBER) & PRINCIPAL SNAPSHOT
+    // WORKSPACE 6: GEMINI COPILOT (NY ED LAW 2-D SCRUBBER) & SNAPSHOT
     // =====================================================================
-    function scrubPiiText(rawText) {
+    function sanitizePiiText(rawText) {
+      if (!rawText) return { sanitized: '', count: 0 };
       let count = 0;
-      let text = String(rawText || '');
-      text = text.replace(/\b\d{9}\b/g, () => { count++; return '[OSIS_REDACTED]'; });
-      text = text.replace(/[a-zA-Z0-9._%+-]+@nycstudents\.net\b/gi, () => { count++; return '[STUDENT_EMAIL_REDACTED]'; });
-      text = text.replace(/(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g, (m) => {
-        if (m.replace(/\D/g, '').endsWith('7189355100')) return m;
-        count++;
+      let text = String(rawText);
+
+      // 1. 9-digit NYCPS OSIS numbers
+      text = text.replace(/\b\d{9}\b/g, () => {
+        count += 1;
+        return '[OSIS_REDACTED]';
+      });
+
+      // 2. @nycstudents.net emails
+      text = text.replace(/[a-zA-Z0-9._%+-]+@nycstudents\.net\b/gi, () => {
+        count += 1;
+        return '[STUDENT_EMAIL_REDACTED]';
+      });
+
+      // 3. Phone numbers (preserve 718-935-5100 DIIT Service Desk)
+      text = text.replace(/(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g, (match) => {
+        if (match.replace(/\D/g, '').endsWith('7189355100')) return match;
+        count += 1;
         return '[PHONE_REDACTED]';
       });
-      text = text.replace(/\b(Student\s*:\s*)([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)/g, (_, p) => {
-        count++;
-        return `${p}[NAME_REDACTED]`;
+
+      // 4. "Student: First Last" patterns
+      text = text.replace(/\b(Student\s*:\s*)([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)/g, (_, prefix) => {
+        count += 1;
+        return prefix + '[STUDENT_NAME_REDACTED]';
       });
+
       return { sanitized: text, count };
     }
 
     function updateLiveSanitizer() {
-      const raw = document.getElementById('rawCopilotInput').value;
-      const box = document.getElementById('sanitizedPreviewBox');
-      const lbl = document.getElementById('redactionCountLabel');
+      const raw = document.getElementById('rawCopilotInput')?.value || '';
+      const preview = document.getElementById('sanitizedPreviewBox');
+      const countLbl = document.getElementById('redactionCountLabel');
       const pill = document.getElementById('piiGuardrailPill');
 
       if (!raw.trim()) {
-        box.textContent = 'Waiting for input — OSIS numbers, student emails, phone numbers, and "Student: Name" strings are masked here before calling Gemini.';
-        lbl.textContent = '0 redacted';
-        pill.textContent = '🛡️ NY Ed Law 2-d Scrubber Active: 0 PII items masked';
+        if (preview) preview.textContent = 'Waiting for input — OSIS numbers, student emails, phone numbers, and "Student: Name" strings are masked here before calling Gemini.';
+        if (countLbl) countLbl.textContent = '0 redacted';
+        if (pill) pill.textContent = '🛡️ NY Ed Law 2-d Scrubber Active: 0 PII items masked';
         return { sanitized: '', count: 0 };
       }
-      const res = scrubPiiText(raw);
-      box.textContent = res.sanitized;
-      lbl.textContent = `${res.count} redacted`;
-      pill.textContent = `🛡️ NY Ed Law 2-d Scrubber Active: ${res.count} PII item${res.count === 1 ? '' : 's'} masked before AI`;
+
+      const res = sanitizePiiText(raw);
+      if (preview) preview.textContent = res.sanitized;
+      if (countLbl) countLbl.textContent = `${res.count} redacted`;
+      if (pill) pill.textContent = `🛡️ NY Ed Law 2-d Scrubber Active: ${res.count} PII item${res.count === 1 ? '' : 's'} masked`;
       return res;
     }
 
-    function loadCopilotPreset(key) {
-      switchWorkspace('copilot');
-      const r = computeInvisibleRollup();
+    function loadCopilotPreset(presetKey) {
       const presets = {
-        oorsGem: `Generate a complete "OORS Gem" narrative for my Principal/AP to file in OORS + a warm bilingual (English/Spanish) family check-in message for lost Chromebook barcode NYC-CB-77310 (Dell Chromebook 3110, Serial DLX77310Q9, DBN 14K404, last checked in 2 days ago in Rm 304). Remind families of free help at 718-935-5100 Option 5.`,
-        scrubMultiHub: `Triage this raw teacher email into (1) a Multi-Hub submission (SupportHub + ServiceHub + Device Hub swap) and (2) an unticketed task for my Invisible Work tracker:\n"Hi! Student: Jayden Rivera (OSIS 219485732, jrivera22@nycstudents.net, parent cell 347-555-0189) reported his laptop barcode NYC-CB-77310 missing after 4th period, and also our Rm 204 SmartBoard HDMI cable is loose again!"`,
-        oasisPdNote: `Draft two short, warm notes for DBN 14K404: (1) A celebratory 3-sentence staff blurb sharing the bright spot that OASIS Daily Attendance and Period 2 are now linked automatically, and (2) A quick heads-up to our AP, Secretary, and Attendance School Aide letting them know I'm watching DIIT PD Offerings for OASIS Attendance training sessions to open.`,
-        triage35: `I have a 35-minute SPOC prep period right now at DBN 14K404. Sequence a calm, zero-burnout plan across:\n- 1-Scan Barcode Cascade for 1 lost Chromebook needing an OORS draft sent to my AP\n- 14 unassigned transfer students in Device Hub (2 need prior school AMP releases)\n- 1 SupportHub ticket over the 5-day BTO SLA\n- ${r.allCount} logged Invisible Work tasks (${formatMinutes(r.totalMinutes)} total this week)`
+        oorsGem: 'Barcode NYC-CB-77310 (Dell Chromebook 3110) assigned to Student: Maya Lin, OSIS 219485732, parent phone 347-555-0192 was reported missing after Period 4. Generate an OORS Gem narrative for my AP/Principal plus a warm bilingual English and Spanish family check-in note.',
+        scrubMultiHub: 'Hi SPOC! Student: Jayden Rivera (OSIS 219485732, jrivera8@nycstudents.net, mom cell 718-555-0148) lost Chromebook NYC-CB-77310 on the 3rd floor, AND also my Rm 204 SmartBoard HDMI cable is loose again! Please split this into a Multi-Hub ticket vs. Invisible Work.',
+        oasisPdNote: 'Draft a cheerful 2-sentence staff good-news blurb celebrating that OASIS Daily Attendance and Period 2 are now linked, plus a quick note to our AP, Secretary, and Attendance School Aide letting them know we armed a watchlist for OASIS Attendance trainings in DIIT PD Offerings.',
+        triage35: 'I only have a 35-minute prep period before teaching Period 6. Sequence my top priorities across my 1-Scan OORS barcode, 1 overdue BTO SupportHub ticket, 14 unassigned transfer students in Device Hub, and logging my Invisible Work.'
       };
-
       const input = document.getElementById('rawCopilotInput');
-      input.value = presets[key] || presets.oorsGem;
+      if (input && presets[presetKey]) {
+        input.value = presets[presetKey];
+        updateLiveSanitizer();
+        submitSanitizedCopilot();
+      }
+    }
+
+    function resetCopilotHistory() {
+      const input = document.getElementById('rawCopilotInput');
+      if (input) input.value = '';
       updateLiveSanitizer();
-      showToast('✨ Preset loaded and scrubbed for NY Ed Law 2-d compliance!');
+      const stream = document.getElementById('copilotChatStream');
+      if (stream) {
+        stream.innerHTML = `
+          <div class="bg-surface border border-oat rounded-2xl p-4 text-xs text-forest leading-relaxed">
+            <div class="font-bold text-sage mb-1">🌿 Sanctuary Copilot Reset</div>
+            Chat cleared. Click any preset above or paste an email to test live NY Ed Law 2-d scrubbing.
+          </div>
+        `;
+      }
     }
 
     function buildCopilotReply(sanitizedPrompt, redactedCount) {
       const p = sanitizedPrompt.toLowerCase();
+      const r = computeInvisibleRollup();
+      const unassigned = Math.max(0, dhStats.enrolled - dhStats.assigned);
+      const overSlaCount = supportTickets.filter(t => t.overSla).length;
 
       if (p.includes('oors gem') || p.includes('bilingual')) {
-        return `💎 **1. OORS Gem Narrative (Ready for Principal / AP Filing)**
-• **Category:** Lost / Missing DOE Instructional Property (DBN 14K404)
-• **Asset Details:** Barcode \`NYC-CB-77310\` | Serial \`DLX77310Q9\` | Dell Chromebook 3110 ($345 Est. Value)
-• **Narrative:** *"NYCPS Chromebook NYC-CB-77310 (Serial DLX77310Q9) was reported missing following classroom verification; last network check-in occurred 2 days ago on WAP-14K404-304. SPOC enabled remote Intune Lost Mode, updated Device Hub loan status, and logged synchronized SupportHub/ServiceHub tracking. Requesting OORS occurrence # to finalize AMP inventory status."*
+        return [
+          '💎 **1. OORS Gem Narrative (Ready for Principal / AP Filing)**',
+          '• **Category:** Lost / Missing DOE Instructional Property (DBN 14K404)',
+          '• **Asset Details:** Barcode `NYC-CB-77310` | Serial `DLX77310Q9` | Dell Chromebook 3110 ($345 Est. Value)',
+          '• **Narrative:** *"NYCPS Chromebook NYC-CB-77310 (Serial DLX77310Q9) was reported missing following classroom verification; last network check-in occurred 2 days ago on WAP-14K404-304. SPOC enabled remote Intune Lost Mode, updated Device Hub loan status, and logged synchronized SupportHub/ServiceHub tracking. Requesting OORS occurrence # to finalize AMP inventory status."*',
+          '',
+          '🌐 **2. Warm Bilingual Family Follow-Up (English / Español)**',
+          '• **English:** "Hello from P.S./M.S. 404 (14K404): We are checking in regarding school Chromebook `NYC-CB-77310`. We locked it remotely so student accounts stay safe. Please reply if it turns up at home so we can unlock it, or let us know so we can arrange a classroom loaner. Free NYCPS family tech help is available at 718-935-5100 (Option 5)."',
+          '• **Español:** "Hola de parte de P.S./M.S. 404 (14K404): Nos comunicamos sobre el Chromebook escolar `NYC-CB-77310`. Lo bloqueamos de forma remota para proteger la cuenta estudiantil. Avísenos si aparece en casa para desbloquearlo o responda para coordinar un equipo de préstamo. Ayuda técnica gratuita de NYCPS: 718-935-5100 (Opción 5)."'
+        ].join('\n');
+      }
 
-🌐 **2. Warm Bilingual Family Follow-Up (English / Español)**
-    async function callGeminiWithBackoff(sanitizedPrompt) {
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      const systemPrompt = "You are SPOC Sanctuary Copilot, a calm, practical assistant for NYC Public Schools (NYCPS) School Points of Contact (SPOCs). Give concise, ready-to-paste action plans, OORS lost-device narratives for Principals/APs, multi-hub ticket drafts (SupportHub, ServiceHub, Device Hub, AMP, Intune), and warm family communications. Never ask for student PII and respect NY Education Law 2-d.";
+      if (p.includes('multi-hub') || p.includes('hdmi') || p.includes('[osis_redacted]')) {
+        return [
+          `🛡️ **NY Ed Law 2-d Privacy Audit:** ${redactedCount} student PII identifier(s) scrubbed client-side prior to AI processing.`,
+          '',
+          '🎫 **Action A — Multi-Hub Dispatch (SupportHub + ServiceHub + Device Hub + Intune):**',
+          '• **Asset:** Barcode `NYC-CB-77310` | Location: 3rd Fl / After Per 4',
+          '• **Automated Actions:** Trigger Intune Remote Lost Mode → Flag `NYC-CB-77310` pending OORS in Device Hub/AMP → Assign temporary classroom loaner → Stage OORS Gem draft for AP.',
+          '',
+          '📋 **Action B — Log Unticketed Building Maintenance ("Invisible Work"):**',
+          '• **Task:** Rm 204 SmartBoard loose HDMI cable check & reseat (`15m` • Category: `Maint & Carts`)',
+          '• **Tip:** Log this in 1 click on the **Invisible Work** tab so it counts toward your Principal Weekly Snapshot without cluttering SupportHub.'
+        ].join('\n');
+      }
 
-      const payload = {
-        contents: [{ parts: [{ text: sanitizedPrompt }] }],
-        systemInstruction: { parts: [{ text: systemPrompt }] }
-      };
+      if (p.includes('daily attendance') || p.includes('period 2') || p.includes('pd offerings')) {
+        return [
+          '🎉 **1. Staff Good-News Blurb (OASIS Linked Attendance Win)**',
+          '*"Quick bright spot for your morning routine! In OASIS, submitting Daily Attendance is now automatically linked with Period 2—so you no longer have to enter attendance twice. Reach out if any roster section looks out of sync!"*',
+          '',
+          '📡 **2. Note to AP, Secretary & Attendance School Aide (DIIT PD Watch)**',
+          '*"Hi Team — I checked DIIT PD Offerings again today for OASIS Attendance training sessions for our Attendance School Aide, Secretary, and AP. No open dates are posted yet, so I have armed our SPOC Sanctuary PD Watchlist and will send the registration link the moment DIIT publishes new sessions."*'
+        ].join('\n');
+      }
 
-      const delays = [1000, 2000, 4000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
+      if (p.includes('35-minute') || p.includes('prep period')) {
+        return [
+          '⏱️ **Calm 35-Minute SPOC Prep Plan (Zero Burnout Sequence)**',
+          '• **Mins 0–5 (1-Scan Cascade):** Scan the 1 lost Chromebook barcode on Overview → click **Email OORS Draft to Principal/AP** and trigger Intune Lost Mode in one pass.',
+          `• **Mins 5–12 (5-Day BTO SLA):** Copy the pre-filled BTO Brooklyn escalation email for your ${overSlaCount} overdue SupportHub/ServiceHub ticket.`,
+          `• **Mins 12–25 (Device Hub Transfers):** Assign 4–5 of the ${unassigned} transfer students in **Devices & Hub**, and click **Ping Prior DBN** in the **OASIS Bridge** tab for the 2 laptops still held by prior schools.`,
+          `• **Mins 25–30 (Invisible Work Credit):** Confirm your ${r.allCount} unticketed tasks (${formatMinutes(r.totalMinutes)}) are logged for Friday's Principal Snapshot.`,
+          '• **Mins 30–35 (Decompress):** Close tech tabs, grab water, and reset before your next teaching period.'
+        ].join('\n');
+      }
+
+      return [
+        `🌿 **SPOC Sanctuary Action Plan** *(🛡️ ${redactedCount} PII item(s) masked)*`,
+        '• **1. Automation First:** If this involves a specific asset, run its tag through **Overview → 1-Scan Barcode Cascade** to generate your SupportHub/ServiceHub payload, OORS Gem admin narrative, and DOE Grades anecdotal at once.',
+        '• **2. Portal Guardrails:** Keep physical room custody in **AMP**, 1:1 student loan links in **Device Hub (`devices.schools.nyc`)**, and protect **🔒 STH-LTE** / **♿ Central AT** devices from cart swaps.',
+        '• **3. Capture Invisible Labor:** If you resolved an unticketed email, cable fix, or OASIS question locally, tap a 1-click chip in **Invisible Work** so leadership sees the time invested.'
+      ].join('\n');
+    }
+
+    async function callGeminiWithBackoff(sanitizedPrompt, redactedCount) {
+      const apiKey = '';
+      if (!apiKey) {
+        return buildCopilotReply(sanitizedPrompt, redactedCount);
+      }
+      const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=' + apiKey;
+      const sysInstruction = 'You are SPOC Sanctuary Copilot for NYC Public Schools (NYCPS) School Points of Contact. Keep replies calm, concise, structured with bullet points, aligned with DIIT SupportHub, ServiceHub, Device Hub (devices.schools.nyc), AMP, Intune, OORS admin handoff, Scoped OASIS permissions, and NY Education Law 2-d privacy.';
+
+      let delay = 800;
+      for (let attempt = 0; attempt < 3; attempt++) {
         try {
-          const res = await fetch(apiUrl, {
+          const resp = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysInstruction }] },
+              contents: [{ parts: [{ text: sanitizedPrompt }] }]
+            })
           });
-          if (res.ok) {
-            const data = await res.json();
-            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (text) return text;
+          if (resp.ok) {
+            const data = await resp.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (txt) return txt;
           }
         } catch (err) {
-          // Silent retry for exponential backoff
+          // Fall back gracefully on network/key restrictions (such as static GitHub Pages)
         }
-        if (attempt < delays.length) {
-          await new Promise(r => setTimeout(r, delays[attempt]));
-        }
+        await new Promise(res => setTimeout(res, delay));
+        delay *= 2;
       }
-      return null;
+      return buildCopilotReply(sanitizedPrompt, redactedCount);
+    }
+
+    function formatCopilotMarkdown(mdText) {
+      return escapeHtml(mdText)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`([^`]+)`/g, '<code class="font-mono bg-canvas border border-oat px-1.5 py-0.5 rounded text-[11px]">$1</code>')
+        .replace(/\n/g, '<br/>');
     }
 
     async function submitSanitizedCopilot(e) {
-      e.preventDefault();
-      const rawInput = document.getElementById('rawCopilotInput');
-      if (!rawInput.value.trim()) {
-        showToast('Type a question or click one of the 4 quick presets first.');
+      if (e && e.preventDefault) e.preventDefault();
+      const rawEl = document.getElementById('rawCopilotInput');
+      if (!rawEl || !rawEl.value.trim()) {
+        showToast('Type a question or click one of the 4 presets above first.');
         return;
       }
 
@@ -2852,136 +2989,109 @@ Triage & Action: ${symptom}${extraBlocks}`;
       const stream = document.getElementById('copilotChatStream');
       const btn = document.getElementById('copilotSubmitBtn');
 
-      // Append sanitized user prompt bubble
       const userDiv = document.createElement('div');
-      userDiv.className = 'bg-sageSoft/70 border border-sageBorder rounded-2xl p-3.5 text-xs text-forest ml-4 space-y-1 fade-up';
+      userDiv.className = 'bg-sageSoft/80 border border-sageBorder rounded-2xl p-3.5 text-xs text-forest ml-6 fade-up';
       userDiv.innerHTML = `
-        <div class="flex items-center justify-between text-[10px] font-bold text-sage">
-          <span>You (Sanitized Outbound Prompt)</span>
-          <span>🛡️ ${count} PII masked</span>
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-sage mb-1">
+          Sent Sanitized Prompt (${count} PII redacted)
         </div>
         <div class="font-mono text-[11px] whitespace-pre-wrap">${escapeHtml(sanitized)}</div>
       `;
       stream.appendChild(userDiv);
       stream.scrollTop = stream.scrollHeight;
 
-      btn.disabled = true;
-      btn.textContent = 'Generating Calm Plan...';
-
-      let replyText = await callGeminiWithBackoff(sanitized);
-      if (!replyText) {
-        replyText = buildCopilotReply(sanitized, count);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Drafting Calm Plan...';
       }
 
-      const formattedHtml = escapeHtml(replyText)
-        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        .replace(/`([^`]+)`/g, '<code class="font-mono bg-canvas border border-oatDark px-1.5 py-0.5 rounded text-sage">$1</code>')
-        .replace(/\n/g, '<br>');
+      const replyMd = await callGeminiWithBackoff(sanitized, count);
+      const formattedHtml = formatCopilotMarkdown(replyMd);
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Send Sanitized Prompt to Gemini ✨';
+      }
 
       const aiDiv = document.createElement('div');
-      aiDiv.className = 'bg-surface border border-oatDark rounded-2xl p-4 text-xs text-forest mr-4 leading-relaxed space-y-2 fade-up';
+      aiDiv.className = 'copilot-bubble bg-surface border border-oatDark rounded-2xl p-4 text-xs text-forest mr-4 leading-relaxed space-y-2 fade-up';
       aiDiv.innerHTML = `
         <div class="flex items-center justify-between">
           <span class="font-extrabold text-sage">✨ Gemini SPOC Copilot</span>
-          <button type="button" class="text-[11px] font-bold text-forestMuted hover:text-sage underline" onclick="copyTextToClipboard(this.closest('div.bg-surface').innerText); showToast('📋 Copilot draft copied!')">Copy Draft</button>
+          <button type="button" class="text-[11px] font-bold text-forestMuted hover:text-sage underline" onclick="copyTextToClipboard(this.closest('.copilot-bubble').querySelector('.copilot-reply-body').innerText); showToast('📋 Copilot draft copied!')">Copy Draft</button>
         </div>
-        <div>${formattedHtml}</div>
+        <div class="copilot-reply-body">${formattedHtml}</div>
       `;
       stream.appendChild(aiDiv);
       stream.scrollTop = stream.scrollHeight;
-
-      btn.disabled = false;
-      btn.textContent = 'Send Sanitized Prompt to Gemini ✨';
-    }
-
-    function resetCopilotHistory() {
-      document.getElementById('rawCopilotInput').value = '';
-      updateLiveSanitizer();
-      document.getElementById('copilotChatStream').innerHTML = `
-        <div class="bg-surface border border-oat rounded-2xl p-4 text-xs text-forest leading-relaxed">
-          <div class="font-bold text-sage mb-1">🌿 Sanctuary Copilot Ready</div>
-          Chat cleared. Click any of the 4 presets above to generate an OORS Gem packet, scrub a teacher email into a Multi-Hub ticket, or draft the OASIS Daily + Period 2 linked attendance announcement!
-        </div>
-      `;
-      showToast('🧹 Copilot history cleared.');
     }
 
     // --- PRINCIPAL WEEKLY SNAPSHOT ---
     function refreshPrincipalSnapshotUI() {
+      const box = document.getElementById('principalSnapshotLiveBox');
+      const emailPre = document.getElementById('inlinePrincipalEmailPreview');
+      if (!box || !emailPre) return;
+
       const r = computeInvisibleRollup();
-      const unassigned = Math.max(0, dhStats.enrolled - dhStats.assigned);
       const pct = ((dhStats.assigned / dhStats.enrolled) * 100).toFixed(1);
-      const overSlaCount = supportTickets.filter(t => t.overSla).length;
-      const hrsFormatted = formatMinutes(r.totalMinutes);
+      const unassigned = Math.max(0, dhStats.enrolled - dhStats.assigned);
 
-      const badge = document.getElementById('snapshotSideHoursBadge');
-      if (badge) badge.textContent = `${hrsFormatted} invisible work`;
+      box.innerHTML = `
+        <div class="flex items-center justify-between py-1 border-b border-oat">
+          <span class="text-forestMuted">Device Hub 1:1 Readiness</span>
+          <span class="font-mono font-bold text-sage">${dhStats.assigned}/${dhStats.enrolled} (${pct}%)</span>
+        </div>
+        <div class="flex items-center justify-between py-1 border-b border-oat">
+          <span class="text-forestMuted">Active Multi-Hub Tickets</span>
+          <span class="font-mono font-bold text-forest">${supportTickets.length} tracked</span>
+        </div>
+        <div class="flex items-center justify-between py-1 border-b border-oat">
+          <span class="text-forestMuted">1-Scan Barcode Cascades</span>
+          <span class="font-mono font-bold text-forest">${cascadeAutomationsCount} (${cascadeAutomationsCount * 20}m saved)</span>
+        </div>
+        <div class="flex items-center justify-between py-1">
+          <span class="text-forestMuted">Unticketed Invisible Work</span>
+          <span class="font-mono font-bold text-amberCalm">${formatMinutes(r.totalMinutes)} (${r.allCount} items)</span>
+        </div>
+      `;
 
-      const liveBox = document.getElementById('principalSnapshotLiveBox');
-      if (liveBox) {
-        liveBox.innerHTML = `
-          <div class="flex items-center justify-between py-1 border-b border-oat">
-            <span class="text-forestMuted">Device Hub 1:1 Readiness</span>
-            <span class="font-mono font-bold text-sage">${pct}% (${dhStats.assigned}/${dhStats.enrolled})</span>
-          </div>
-          <div class="flex items-center justify-between py-1 border-b border-oat">
-            <span class="text-forestMuted">Multi-Hub Tickets Active</span>
-            <span class="font-mono font-bold text-forest">${supportTickets.length} (${overSlaCount} BTO SLA)</span>
-          </div>
-          <div class="flex items-center justify-between py-1 border-b border-oat">
-            <span class="text-forestMuted">1-Scan Barcode Automations</span>
-            <span class="font-mono font-bold text-forest">${cascadeAutomationsCount} (${cascadeAutomationsCount * 20}m saved)</span>
-          </div>
-          <div class="flex items-center justify-between pt-1">
-            <span class="text-forestMuted">Unticketed Invisible Work</span>
-            <span class="font-mono font-extrabold text-amberCalm">${hrsFormatted} (${r.allCount} tasks)</span>
-          </div>
-        `;
-      }
-
-      const emailPreview = document.getElementById('inlinePrincipalEmailPreview');
-      if (emailPreview) {
-        emailPreview.textContent = `Subject: Weekly SPOC Tech & Operations Snapshot — DBN 14K404
+      emailPre.textContent = `Subject: Weekly School Tech & SPOC Operations Snapshot — DBN 14K404
 
 Hi Principal,
 
-Here is our concise technology readiness & building support summary for this week:
+Here is our quick Friday technology readiness & support summary for DBN 14K404:
 
-1. Student 1:1 Readiness (Device Hub + AMP):
-   • ${dhStats.assigned}/${dhStats.enrolled} students (${pct}%) assigned 1:1 in devices.schools.nyc (${unassigned} new transfers queued; ${dhStats.loanMissing} Loan Agreements pending).
-   • Protected STH-LTE and Central AT IEP units verified & locked against cart swaps.
+1. 1:1 Student Device Hub & Inventory Hygiene
+• ${dhStats.assigned}/${dhStats.enrolled} students (${pct}%) verified 1:1 in Device Hub (${unassigned} recent transfers queued; ${dhStats.loanMissing} Loan Agreements pending).
+• Protected STH-LTE and Central AT IEP assets verified & locked against cart swaps.
 
-2. Connected DIIT Queues (SupportHub / ServiceHub / OORS):
-   • ${supportTickets.length} active multi-hub items (${overSlaCount} item >5 business days flagged for BTO Brooklyn escalation).
-   • ${cascadeAutomationsCount} single-scan barcode automations completed (~${cascadeAutomationsCount * 20} mins saved across SupportHub, OORS drafts & DOE Grades notes).
+2. Connected DIIT Tickets & 1-Scan Automations
+• ${supportTickets.length} active SupportHub / ServiceHub items tracked (FTS window: Wednesdays).
+• ${cascadeAutomationsCount} barcode automations completed (auto-staging OORS narratives, Intune protection & family outreach).
 
-3. In-Building "Invisible Work" (Unticketed Support & Maintenance):
-   • ${hrsFormatted} logged across ${r.allCount} non-ticketed tasks (Maint/Carts: ${formatMinutes(r.byCat.MAINT.mins)}, Staff Emails: ${formatMinutes(r.byCat.EMAIL.mins)}, Hallway/Printer Rescues: ${formatMinutes(r.byCat.WALKUP.mins)}, OASIS/Attendance: ${formatMinutes(r.byCat.OASIS.mins)}, Ops/Testing: ${formatMinutes(r.byCat.OPS.mins)}).
+3. In-Building "Invisible Work" (Non-Ticketed Tech Labor)
+• ${formatMinutes(r.totalMinutes)} across ${r.allCount} unticketed building tasks (classroom AV/SmartBoard rescues, cart maintenance, staff emails & OASIS attendance support).
 
-4. OASIS Bright Spot & PD Radar:
-   • Shared good news with staff that OASIS Daily Attendance and Period 2 are now linked! Watching DIIT PD Offerings for OASIS Attendance sessions for our Attendance Aide & Office team.
+4. Staff Bright Spot & DIIT PD Watch
+• Shared OASIS win with teachers: Daily Attendance now syncs automatically with Period 2.
+• Monitoring DIIT PD Offerings for OASIS Attendance training dates for our Attendance Aide, Secretary & AP.
 
 Best,
-SPOC — DBN 14K404`;
-      }
+SPOC • DBN 14K404`;
     }
 
     function copyInlinePrincipalSnapshot() {
-      const pre = document.getElementById('inlinePrincipalEmailPreview');
-      if (pre) {
-        copyTextToClipboard(pre.textContent);
-        showToast('📋 Copied Principal Weekly Snapshot email to clipboard!');
-      }
+      copyElementText('inlinePrincipalEmailPreview', 'Principal Weekly Snapshot email copied!');
     }
 
-    // --- DRAWER, GLOSSARY & MODAL HELPERS ---
+    // --- SLIDE-OVER DRAWER, GLOSSARY & MODAL HELPERS ---
     function togglePortalDrawer(open) {
       const drawer = document.getElementById('portalDrawer');
       const backdrop = document.getElementById('portalDrawerBackdrop');
+      if (!drawer || !backdrop) return;
       if (open) {
         backdrop.classList.remove('hidden');
         drawer.classList.remove('translate-x-full');
-        renderGlossaryList();
       } else {
         backdrop.classList.add('hidden');
         drawer.classList.add('translate-x-full');
@@ -2992,10 +3102,8 @@ SPOC — DBN 14K404`;
       const container = document.getElementById('glossaryContainer');
       if (!container) return;
       const q = (document.getElementById('glossarySearch')?.value || '').toLowerCase().trim();
-      const filtered = glossaryTerms.filter(g =>
-        !q || g.term.toLowerCase().includes(q) || g.code.toLowerCase().includes(q) || g.def.toLowerCase().includes(q)
-      );
-      container.innerHTML = filtered.map(g => `
+      const items = glossaryTerms.filter(g => !q || g.term.toLowerCase().includes(q) || g.code.toLowerCase().includes(q) || g.def.toLowerCase().includes(q));
+      container.innerHTML = items.map(g => `
         <div class="p-3 rounded-2xl bg-canvas border border-oat space-y-1">
           <div class="flex items-center justify-between gap-2">
             <span class="font-extrabold text-sage">${escapeHtml(g.term)}</span>
@@ -3007,33 +3115,28 @@ SPOC — DBN 14K404`;
     }
 
     function showAcronymPopover(termKey) {
-      const found = glossaryTerms.find(g => g.term.toUpperCase() === String(termKey).toUpperCase());
-      if (!found) return;
+      const item = glossaryTerms.find(g => g.term.toUpperCase() === String(termKey).toUpperCase());
+      if (!item) return;
       openSanctuaryModal(
-        'NYCPS Plain-English Glossary',
-        `${found.term} — ${found.code}`,
-        `<div class="p-4 rounded-2xl bg-sageSoft/60 border border-sageBorder text-forest text-xs sm:text-sm leading-relaxed">
-          ${escapeHtml(found.def)}
-        </div>`,
-        `<button onclick="closeSanctuaryModal(); togglePortalDrawer(true)" class="bg-sage text-white text-xs font-bold px-4 py-2 rounded-xl">🧭 Open Full 4-Portal + OASIS Guide</button>`
+        'NYCPS Plain-English Acronym Guide',
+        `${item.term} — ${item.code}`,
+        `<p class="text-sm text-forest leading-relaxed">${escapeHtml(item.def)}</p>`
       );
     }
 
-    function openSanctuaryModal(eyebrow, title, bodyHtml, extraFooterHtml = '') {
+    function openSanctuaryModal(eyebrow, title, bodyHtml) {
+      const modal = document.getElementById('sanctuaryModal');
+      if (!modal) return;
       document.getElementById('modalEyebrow').textContent = eyebrow;
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalBody').innerHTML = bodyHtml;
-      document.getElementById('modalFooter').innerHTML = `
-        ${extraFooterHtml}
-        <button onclick="closeSanctuaryModal()" class="px-4 py-2 rounded-xl bg-canvas border border-oatDark text-xs font-bold text-forest hover:bg-oat">Close</button>
-      `;
-      const modal = document.getElementById('sanctuaryModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
     function closeSanctuaryModal() {
       const modal = document.getElementById('sanctuaryModal');
+      if (!modal) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
@@ -3049,6 +3152,13 @@ SPOC — DBN 14K404`;
       renderSupportTickets();
       renderGlossaryList();
       refreshPrincipalSnapshotUI();
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeSanctuaryModal();
+          togglePortalDrawer(false);
+        }
+      });
     });
   </script>
 </body>
