@@ -23,18 +23,21 @@
             surface: '#FCFBF8',
             oat: '#EAE7DF',
             oatDark: '#DDD8CC',
-            forest: '#1D2A2A',
-            forestMuted: '#506160',
-            sage: '#28665E',
-            sageHover: '#1F524B',
-            sageSoft: '#E5F0EE',
-            sageBorder: '#C5DDD8',
+            forest: '#1C2E24',
+            forestMuted: '#4E6157',
+            sage: '#2C6E58',
+            sageHover: '#225745',
+            sageSoft: '#E4F1EC',
+            sageBorder: '#C1DDD3',
             terra: '#C26A38',
             terraSoft: '#FBF0E9',
             terraBorder: '#EED2C0',
             lav: '#5B5F97',
             lavSoft: '#EEEEFF',
             lavBorder: '#D4D5F5',
+            amberCalm: '#9C6B21',
+            amberSoft: '#FDF5E6',
+            amberBorder: '#ECD6AA'
           }
         }
       }
@@ -43,20 +46,19 @@
   <style>
     body {
       background-color: #F5F4EF;
-      color: #1D2A2A;
+      color: #1C2E24;
       font-family: 'Plus Jakarta Sans', sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    /* Soft tactile shadows */
     .card-tactile {
       background-color: #FCFBF8;
       border: 1px solid #EAE7DF;
-      box-shadow: 0 2px 10px -3px rgba(29, 42, 42, 0.05), 0 1px 2px rgba(29, 42, 42, 0.03);
+      box-shadow: 0 2px 12px -3px rgba(28, 46, 36, 0.05), 0 1px 2px rgba(28, 46, 36, 0.03);
     }
     .pill-dock {
       background-color: #FCFBF8;
       border: 1px solid #E2DED3;
-      box-shadow: 0 6px 20px -6px rgba(29, 42, 42, 0.08);
+      box-shadow: 0 6px 22px -6px rgba(28, 46, 36, 0.08);
     }
     .fade-up {
       animation: fadeUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -65,7 +67,6 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* Custom calm scrollbars */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
@@ -80,12 +81,11 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #B8B1A1;
     }
-    /* Acronym inline helper */
     .acronym-chip {
-      border-bottom: 1.5px dashed #28665E;
+      border-bottom: 1.5px dashed #2C6E58;
       cursor: help;
       font-weight: 600;
-      color: #28665E;
+      color: #2C6E58;
     }
   </style>
 </head>
@@ -95,12 +95,12 @@
   <!-- TOP "CALM RIBBON" HEADER                                              -->
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-oat">
-    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
 
       <!-- Bespoke SPOC Sanctuary Emblem & Identity -->
       <div class="flex items-center gap-3.5">
         <div class="w-10 h-10 rounded-2xl bg-sage text-surface flex items-center justify-center shadow-sm shrink-0">
-          <!-- Tactile Stacked Stones / Sanctuary Leaf SVG -->
+          <!-- Stacked Sanctuary Stones SVG -->
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <ellipse cx="12" cy="17" rx="7" ry="3"></ellipse>
             <ellipse cx="12" cy="11.5" rx="5" ry="2.5"></ellipse>
@@ -111,11 +111,11 @@
           <div class="flex items-center gap-2.5 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-forest">SPOC Sanctuary</h1>
             <span class="font-mono text-[11px] font-medium bg-surface border border-oat px-2.5 py-0.5 rounded-full text-forestMuted">
-              14K404 • Brooklyn Collaborative • BTO Brooklyn
+              DBN 14K404 • P.S./M.S. 404 • BTO Brooklyn
             </span>
           </div>
           <p class="text-[11px] text-forestMuted hidden sm:block">
-            NYCPS Unified Technology Workspace • Device Hub • AMP • Intune • SupportHub
+            NYCPS Unified SPOC Workspace • School Tasks • Device Hub • AMP • Intune • SupportHub
           </p>
         </div>
       </div>
@@ -152,7 +152,7 @@
         <!-- 3. Persistent 4-Portal Quick Reference & Glossary Drawer Trigger -->
         <button onclick="togglePortalDrawer(true)" class="bg-surface hover:bg-sageSoft/70 text-forest border border-oatDark px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
           <span>🧭</span>
-          <span class="hidden sm:inline">Portal Guide & Links</span>
+          <span class="hidden sm:inline">4-Portal Cheat Sheet</span>
           <span class="sm:hidden">Guide</span>
         </button>
       </div>
@@ -160,10 +160,10 @@
   </header>
 
   <!-- ===================================================================== -->
-  <!-- ZEN TEACHING MODE VIEW (Shown ONLY when Hat == 'zen')                 -->
+  <!-- ZEN TEACHING MODE VIEW (Routes Sticky Notes into Custom School Tasks!) -->
   <!-- ===================================================================== -->
-  <section id="zenTeachingScreen" class="hidden flex-1 flex items-center justify-center px-4 py-12 fade-up">
-    <div class="max-w-xl w-full card-tactile rounded-3xl p-7 sm:p-10 space-y-6 text-center">
+  <section id="zenTeachingScreen" class="hidden flex-1 flex items-center justify-center px-4 py-10 fade-up">
+    <div class="max-w-2xl w-full card-tactile rounded-3xl p-7 sm:p-10 space-y-6 text-center">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-sageSoft border border-sageBorder text-sage flex items-center justify-center text-2xl">
         🍎
       </div>
@@ -172,22 +172,33 @@
           In Class — Quiet Capture Active
         </span>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-forest tracking-tight">
-          Your tech queue is paused while you teach.
+          Your tech portals are paused while you teach.
         </h2>
         <p class="text-sm text-forestMuted leading-relaxed">
-          All Device Hub tables, AMP counts, and SupportHub notifications are tucked away so you can stay present with your students. Need to jot a quick hallway note before you forget?
+          Device Hub tables, AMP counts, and SupportHub alerts are tucked away so you can stay present with your students. Any quick hallway tap or email note you park below goes straight into your <strong>📋 School Tasks & Invisible Work Log</strong>.
         </p>
       </div>
 
-      <!-- 1-Line Hallway Sticky Note Capture -->
+      <!-- 1-Line Hallway Sticky Note Capture -> Routes Directly into Invisible Work Log -->
       <form onsubmit="captureZenSticky(event)" class="bg-canvas border border-oat rounded-2xl p-4 text-left space-y-3">
-        <label for="zenStickyInput" class="block text-xs font-bold text-forest">
-          📝 5-Second Hallway Sticky Note (Saved to your Prep Tray)
-        </label>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="zenStickyInput" type="text" required placeholder="e.g., Rm 302 Chromebook missing 'E' key — check loaner after Period 5" class="flex-1 rounded-xl bg-surface border border-oatDark px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage/30" />
-          <button type="submit" class="bg-sage hover:bg-sageHover text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shrink-0">
-            Park for Later
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="zenStickyInput" class="block text-xs font-bold text-forest">
+            📝 Park a hallway tap / email / cart check for prep period...
+          </label>
+          <span class="text-[10px] font-semibold text-sage bg-sageSoft px-2 py-0.5 rounded-full">
+            Auto-saves to School Tasks & Invisible Work
+          </span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="zenStickyInput" type="text" required placeholder="e.g., Ms. Rivera tapped me in hallway — Rm 302 Smartboard HDMI loose" class="sm:col-span-7 rounded-xl bg-surface border border-oatDark px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage/30" />
+          <select id="zenStickyCategory" class="sm:col-span-3 rounded-xl bg-surface border border-oatDark px-2.5 py-2.5 text-xs font-semibold text-forest">
+            <option value="WALKUP">🚶 Hallway / Rescue</option>
+            <option value="MAINT">🔧 School Maint / Cart</option>
+            <option value="EMAIL">✉️ Email / Staff Ask</option>
+            <option value="OPS">🧪 Ops / Testing</option>
+          </select>
+          <button type="submit" class="sm:col-span-2 bg-sage hover:bg-sageHover text-white text-xs font-bold px-3 py-2.5 rounded-xl transition">
+            Park Note
           </button>
         </div>
         <div id="zenTrayPreview" class="space-y-1.5 pt-1"></div>
@@ -212,55 +223,78 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- ACTIVE SPOC PREP MODE SHELL (Horizontal Pill Dock + 4 Workspaces)     -->
+  <!-- ACTIVE SPOC PREP MODE SHELL (Centered Pill Dock + 5 Workspaces)       -->
   <!-- ===================================================================== -->
-  <div id="prepWorkspaceShell" class="flex-1 flex flex-col max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
+  <div id="prepWorkspaceShell" class="flex-1 flex flex-col max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
 
-    <!-- CENTERED HORIZONTAL PILL NAVIGATION DOCK (Distinct from Sidebar Portals!) -->
+    <!-- CENTERED HORIZONTAL PILL NAVIGATION DOCK -->
     <nav aria-label="SPOC Workspaces" class="flex justify-center">
       <div class="pill-dock rounded-2xl p-1.5 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
-        <button onclick="switchWorkspace('focus')" id="tab-focus" class="ws-tab bg-sage text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 shadow-sm">
+        <button onclick="switchWorkspace('overview')" id="tab-overview" class="ws-tab bg-sage text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-2 shadow-sm">
           <span>🌿</span>
-          <span>Calm Focus</span>
+          <span>Overview & Snapshot</span>
           <span id="focusCountPill" class="font-mono text-[11px] bg-white/20 text-white px-1.5 py-0.5 rounded-full">3</span>
         </button>
 
-        <button onclick="switchWorkspace('devicehub')" id="tab-devicehub" class="ws-tab text-forestMuted hover:text-forest hover:bg-oat/50 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all flex items-center gap-2">
-          <span>🎒</span>
-          <span>Device Hub & 3-Way Sync</span>
+        <button onclick="switchWorkspace('tasks')" id="tab-tasks" class="ws-tab text-forestMuted hover:text-forest hover:bg-oat/50 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-2">
+          <span>📋</span>
+          <span>My School Tasks & Invisible Work</span>
+          <span id="tasksCountPill" class="font-mono text-[11px] bg-amberSoft text-amberCalm border border-amberBorder px-1.5 py-0.5 rounded-full">4</span>
+        </button>
+
+        <button onclick="switchWorkspace('devicehub')" id="tab-devicehub" class="ws-tab text-forestMuted hover:text-forest hover:bg-oat/50 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-2">
+          <span>💻</span>
+          <span>Devices & Hub (3-Way Sync)</span>
           <span id="dhGapPill" class="font-mono text-[11px] bg-terraSoft text-terra border border-terraBorder px-1.5 py-0.5 rounded-full">14</span>
         </button>
 
-        <button onclick="switchWorkspace('supporthub')" id="tab-supporthub" class="ws-tab text-forestMuted hover:text-forest hover:bg-oat/50 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all flex items-center gap-2">
-          <span>📮</span>
-          <span>SupportHub & Pre-Flight</span>
+        <button onclick="switchWorkspace('supporthub')" id="tab-supporthub" class="ws-tab text-forestMuted hover:text-forest hover:bg-oat/50 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-2">
+          <span>🎫</span>
+          <span>SupportHub Pre-Flight</span>
           <span class="font-mono text-[11px] bg-oat text-forest px-1.5 py-0.5 rounded-full" id="shOpenPill">4</span>
         </button>
 
-        <button onclick="switchWorkspace('copilot')" id="tab-copilot" class="ws-tab text-forestMuted hover:text-forest hover:bg-oat/50 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all flex items-center gap-2">
+        <button onclick="switchWorkspace('copilot')" id="tab-copilot" class="ws-tab text-forestMuted hover:text-forest hover:bg-oat/50 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-2">
           <span>✨</span>
-          <span>Gemini Calm Copilot & Playbooks</span>
+          <span>Gemini Calm Copilot</span>
           <span class="text-[10px] font-bold bg-sageSoft text-sage border border-sageBorder px-1.5 py-0.5 rounded-md">2-d Safe</span>
         </button>
       </div>
     </nav>
 
     <!-- =================================================================== -->
-    <!-- WORKSPACE 1: CALM FOCUS (HOME BENTO GRID)                           -->
+    <!-- WORKSPACE 1: OVERVIEW & SNAPSHOT                                    -->
     <!-- =================================================================== -->
-    <main id="ws-focus" class="space-y-5 fade-up">
+    <main id="ws-overview" class="space-y-5 fade-up">
 
-      <!-- Seasonal Playbook Strip (December Context: Winter Weather Pivot-to-Remote) -->
+      <!-- Guided Mode Plain-English Reassurance Banner -->
+      <div class="guided-only bg-sageSoft/65 border border-sageBorder rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-forest">
+        <p>
+          <strong>🌱 Guided SPOC Lens:</strong> Everything is organized to protect your calm—log quick unticketed school fixes below so your invisible labor counts, handle your top 3 priorities, or click dashed terms like
+          <button onclick="showAcronymPopover('Device Hub')" class="acronym-chip">Device Hub</button>,
+          <button onclick="showAcronymPopover('AMP')" class="acronym-chip">AMP</button>,
+          <button onclick="showAcronymPopover('BTO')" class="acronym-chip">BTO</button>, or
+          <button onclick="showAcronymPopover('FTS')" class="acronym-chip">FTS</button> for plain-English help.
+        </p>
+        <button onclick="setExperienceLens('pro')" class="text-[11px] font-bold text-sage hover:underline shrink-0">Switch to Pro Density →</button>
+      </div>
+
+      <!-- Seasonal Lifecycle Playbook Strip (Switchable: Winter Remote / CBT Readiness / Spring Inventory) -->
       <div class="card-tactile rounded-2xl p-4 sm:p-5 border-l-4 border-l-sage">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-start sm:items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-sageSoft text-sage flex items-center justify-center text-lg shrink-0">❄️</span>
+            <span id="seasonIcon" class="w-9 h-9 rounded-xl bg-sageSoft text-sage flex items-center justify-center text-lg shrink-0">❄️</span>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-sage">December Seasonal Playbook</span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-sage">Seasonal Lifecycle Playbook</span>
+                <select id="seasonPlaybookSelect" onchange="changeSeasonPlaybook(this.value)" class="text-[11px] font-bold bg-canvas border border-oatDark rounded-lg px-2 py-0.5 text-forest">
+                  <option value="winter">Dec–Feb: Winter Remote Pivot</option>
+                  <option value="cbt">Mar–Apr: NYS CBT Readiness</option>
+                  <option value="spring">May–Jun: Spring AMP & Senior Audit</option>
+                </select>
                 <span id="seasonalProgressBadge" class="font-mono text-[11px] font-semibold bg-sageSoft text-sage px-2 py-0.5 rounded-full">3 of 4 Complete</span>
               </div>
-              <h2 class="text-sm sm:text-base font-bold text-forest mt-0.5">
+              <h2 id="seasonHeadline" class="text-sm sm:text-base font-bold text-forest mt-1">
                 Winter Weather Pivot-to-Remote Check — Verify every student is assigned in <span class="font-mono text-xs bg-oat/70 px-1.5 py-0.5 rounded">devices.schools.nyc</span> & has a Loan Agreement
               </h2>
             </div>
@@ -270,48 +304,146 @@
           </button>
         </div>
 
-        <!-- Interactive Seasonal Checkboxes -->
         <div id="seasonalStepsPanel" class="mt-4 pt-3.5 border-t border-oat grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-canvas/80 border border-oat cursor-pointer">
-            <input type="checkbox" checked onchange="updateSeasonalCount()" class="seasonal-cb mt-0.5 accent-[#28665E] rounded" />
-            <span class="text-forest font-medium">Confirm STH LTE iPads active & assigned</span>
-          </label>
-          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-canvas/80 border border-oat cursor-pointer">
-            <input type="checkbox" checked onchange="updateSeasonalCount()" class="seasonal-cb mt-0.5 accent-[#28665E] rounded" />
-            <span class="text-forest font-medium">Test TeachHub & Google Classroom student logins</span>
-          </label>
-          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-canvas/80 border border-oat cursor-pointer">
-            <input type="checkbox" checked onchange="updateSeasonalCount()" class="seasonal-cb mt-0.5 accent-[#28665E] rounded" />
-            <span class="text-forest font-medium">Verify spare USB-C / Lightning chargers in Main Office</span>
-          </label>
-          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-terraSoft/60 border border-terraBorder cursor-pointer">
-            <input type="checkbox" onchange="updateSeasonalCount()" class="seasonal-cb mt-0.5 accent-[#28665E] rounded" />
-            <span class="text-forest font-semibold">Assign 14 new transfers in Device Hub + collect 9 Loan Forms</span>
-          </label>
+          <!-- Populated dynamically by JS -->
         </div>
       </div>
 
-      <!-- Guided Mode Plain-English Reassurance Banner -->
-      <div class="guided-only bg-sageSoft/65 border border-sageBorder rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-forest">
-        <p>
-          <strong>🌱 Guided SPOC Tip:</strong> You don’t need to check four portals every morning. Below are the <strong>only 3 items</strong> needing your attention today. Click any dashed term like
-          <button onclick="showAcronymPopover('Device Hub')" class="acronym-chip">Device Hub</button>,
-          <button onclick="showAcronymPopover('AMP')" class="acronym-chip">AMP</button>, or
-          <button onclick="showAcronymPopover('BTO')" class="acronym-chip">BTO</button> for a plain-English definition.
-        </p>
-        <button onclick="setExperienceLens('pro')" class="text-[11px] font-bold text-sage hover:underline shrink-0">Switch to Pro Density →</button>
+      <!-- 4 AT-A-GLANCE KPI CARDS (Includes Live "Unticketed School Work Logged"!) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: Unticketed Invisible Work Logged -->
+        <button onclick="switchWorkspace('tasks')" class="text-left card-tactile hover:border-sageBorder rounded-2xl p-4 transition group">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amberCalm">Invisible Hat Tracker</span>
+            <span class="text-base">📋</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiInvisibleHours" class="font-mono text-2xl font-extrabold text-forest">2h 05m</span>
+            <span id="kpiInvisibleCount" class="text-xs font-semibold text-forestMuted">(4 logged)</span>
+          </div>
+          <p class="text-[11px] text-forestMuted mt-1 group-hover:text-sage">
+            Unticketed school maint, emails & rescues this week →
+          </p>
+        </button>
+
+        <!-- KPI 2: Device Hub 1:1 Student Readiness -->
+        <button onclick="switchWorkspace('devicehub')" class="text-left card-tactile hover:border-sageBorder rounded-2xl p-4 transition group">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sage">Device Hub 1:1</span>
+            <span class="text-base">💻</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiDhPct" class="font-mono text-2xl font-extrabold text-forest">97.2%</span>
+            <span id="kpiDhCount" class="text-xs font-semibold text-terra">14 unassigned</span>
+          </div>
+          <p class="text-[11px] text-forestMuted mt-1 group-hover:text-sage">
+            486/500 students assigned in <span class="font-mono">devices.schools.nyc</span> →
+          </p>
+        </button>
+
+        <!-- KPI 3: AMP & Intune 3-Way Harmony -->
+        <button onclick="filterDeviceTableFromHome('DRIFT')" class="text-left card-tactile hover:border-sageBorder rounded-2xl p-4 transition group">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sage">AMP + Intune Sync</span>
+            <span class="text-base">🛡️</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="font-mono text-2xl font-extrabold text-forest">99.1%</span>
+            <span class="text-xs font-semibold text-forestMuted">6 drift checks</span>
+          </div>
+          <p class="text-[11px] text-forestMuted mt-1 group-hover:text-sage">
+            542 building assets verified • STH & AT locked →
+          </p>
+        </button>
+
+        <!-- KPI 4: SupportHub & >5d SLA -->
+        <button onclick="switchWorkspace('supporthub')" class="text-left card-tactile hover:border-sageBorder rounded-2xl p-4 transition group">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-terra">SupportHub Queue</span>
+            <span class="text-base">🎫</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiShCount" class="font-mono text-2xl font-extrabold text-forest">4 Open</span>
+            <span class="text-xs font-semibold text-terra">1 &gt;5d BTO SLA</span>
+          </div>
+          <p class="text-[11px] text-forestMuted mt-1 group-hover:text-sage">
+            Pre-Flight dispatch ready • FTS Wednesdays →
+          </p>
+        </button>
       </div>
 
-      <!-- PARKED ZEN STICKY NOTES TRAY (Appears automatically if SPOC captured notes during class) -->
-      <div id="parkedStickiesBanner" class="hidden card-tactile rounded-2xl p-4 border-l-4 border-l-terra space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-terra">🍎 Sticky Notes Captured During Class</span>
-          <button onclick="clearParkedStickies()" class="text-[11px] font-semibold text-forestMuted hover:text-forest">Clear All</button>
+      <!-- ================================================================= -->
+      <!-- NEW ON HOME DASHBOARD: 5-SECOND QUICK-LOG UNTICKETED WORK BAR     -->
+      <!-- ================================================================= -->
+      <div class="card-tactile rounded-3xl p-5 sm:p-6 border border-amberBorder/80 bg-gradient-to-r from-surface via-surface to-amberSoft/35 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-extrabold uppercase tracking-widest bg-amberSoft text-amberCalm border border-amberBorder px-2.5 py-0.5 rounded-full">
+                Advisory Requested • Quantify Your Invisible Hat
+              </span>
+              <span class="text-[11px] text-forestMuted">No SupportHub ticket needed? Make sure your work still counts.</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-forest mt-1">
+              📋 Quick-Log Unticketed Building Work, Staff Emails & Classroom Rescues
+            </h3>
+          </div>
+          <button onclick="switchWorkspace('tasks')" class="text-xs font-extrabold text-sage hover:underline">
+            Open Full Work Log & CSV Export (<span id="homeTasksLinkCount">4</span>) →
+          </button>
         </div>
-        <div id="parkedStickiesList" class="space-y-1.5 text-xs"></div>
+
+        <!-- 1-Click Instant Tap Templates (Zero Typing Needed!) -->
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span class="font-bold text-forestMuted mr-1">1-Click Log:</span>
+          <button type="button" onclick="quickTemplateLog('Answered teacher tech emails & account questions', 'EMAIL', 'Inbox / Staff', 10)" class="bg-surface hover:bg-sageSoft border border-oatDark hover:border-sageBorder text-forest font-semibold px-2.5 py-1.5 rounded-xl transition">
+            + Answered teacher tech email (10m)
+          </button>
+          <button type="button" onclick="quickTemplateLog('Classroom Smartboard / HDMI display & cable rescue', 'MAINT', 'Classroom AV', 15)" class="bg-surface hover:bg-sageSoft border border-oatDark hover:border-sageBorder text-forest font-semibold px-2.5 py-1.5 rounded-xl transition">
+            + Classroom display/cable fix (15m)
+          </button>
+          <button type="button" onclick="quickTemplateLog('Cart check, charger organization & cord maintenance', 'MAINT', 'Device Cart', 20)" class="bg-surface hover:bg-sageSoft border border-oatDark hover:border-sageBorder text-forest font-semibold px-2.5 py-1.5 rounded-xl transition">
+            + Cart & charger maintenance (20m)
+          </button>
+          <button type="button" onclick="quickTemplateLog('Cleared office/teacher printer paper jam & swapped toner', 'MAINT', 'Main Office / Staff Rm', 15)" class="bg-surface hover:bg-sageSoft border border-oatDark hover:border-sageBorder text-forest font-semibold px-2.5 py-1.5 rounded-xl transition">
+            + Printer jam or toner (15m)
+          </button>
+          <button type="button" onclick="quickTemplateLog('Hallway walk-up login / TeachHub MFA assist between bells', 'WALKUP', 'Hallway Walk-Up', 10)" class="bg-surface hover:bg-sageSoft border border-oatDark hover:border-sageBorder text-forest font-semibold px-2.5 py-1.5 rounded-xl transition">
+            + Hallway login assist (10m)
+          </button>
+        </div>
+
+        <!-- Compact Custom Quick-Entry Form -->
+        <form onsubmit="handleHomeQuickTaskSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center pt-0.5">
+          <input id="homeTaskDesc" type="text" required placeholder="Or type custom task/work (e.g., Set up auditorium projector & mic for PTA, replied to 3 parent emails)..." class="sm:col-span-5 rounded-xl bg-surface border border-oatDark px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-sage/30" />
+          <select id="homeTaskCat" class="sm:col-span-2 rounded-xl bg-surface border border-oatDark px-2.5 py-2.5 text-xs font-semibold text-forest">
+            <option value="MAINT">🔧 Maint & Carts</option>
+            <option value="EMAIL">✉️ Emails & Comms</option>
+            <option value="WALKUP">🚶 Hallway Rescue</option>
+            <option value="OPS">🧪 Ops & Testing</option>
+            <option value="INV">📦 Local Inventory</option>
+          </select>
+          <input id="homeTaskRoom" type="text" placeholder="Rm / Staff (no student PII)" class="sm:col-span-2 rounded-xl bg-surface border border-oatDark px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-sage/30" />
+          <div class="sm:col-span-3 flex items-center gap-1.5">
+            <select id="homeTaskMins" class="w-20 rounded-xl bg-surface border border-oatDark px-2 py-2.5 text-xs font-mono font-bold text-forest">
+              <option value="5">5m</option>
+              <option value="15" selected>15m</option>
+              <option value="30">30m</option>
+              <option value="45">45m</option>
+              <option value="60">60m</option>
+            </select>
+            <select id="homeTaskStatus" class="flex-1 rounded-xl bg-surface border border-oatDark px-2 py-2.5 text-xs font-semibold text-forest">
+              <option value="DONE" selected>✓ Done</option>
+              <option value="TODO">⏳ To Do</option>
+            </select>
+            <button type="submit" class="bg-sage hover:bg-sageHover text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shrink-0 shadow-xs">
+              + Log
+            </button>
+          </div>
+        </form>
       </div>
 
-      <!-- MAIN BENTO GRID: Left ("Rule of 3" Stack) + Right (4-System Harmony) -->
+      <!-- MAIN BENTO GRID: Left ("Rule of 3" Focus Stack) + Right (Principal Weekly Snapshot + Deflectors) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
         <!-- LEFT 7 COLS: "Rule of 3" Today's Focus Stack -->
@@ -321,7 +453,7 @@
               <span class="text-[11px] font-bold uppercase tracking-widest text-sage">Anti-Overwhelm Queue</span>
               <h3 class="text-lg sm:text-xl font-extrabold text-forest">Today’s "Rule of 3" Focus Stack</h3>
               <p class="guided-only text-xs text-forestMuted mt-0.5">
-                Capped at your top 3 highest-leverage actions so you can finish inside one prep period.
+                Capped at your top 3 highest-leverage actions across portals and open building tasks.
               </p>
             </div>
             <button onclick="resetFocusStack()" class="text-xs font-semibold text-forestMuted hover:text-forest bg-canvas border border-oat px-3 py-1.5 rounded-xl transition">
@@ -329,156 +461,227 @@
             </button>
           </div>
 
-          <!-- Dynamic Top 3 Cards -->
           <div id="ruleOfThreeContainer" class="space-y-3">
             <!-- Rendered by JS -->
           </div>
         </div>
 
-        <!-- RIGHT 5 COLS: 4-System Harmony Card -->
-        <div class="lg:col-span-5 card-tactile rounded-3xl p-5 sm:p-6 space-y-4">
-          <div class="flex items-start justify-between gap-2">
+        <!-- RIGHT 5 COLS: Principal Weekly Snapshot (Live Roll-Up!) + Polite Deflectors -->
+        <div class="lg:col-span-5 space-y-5">
+
+          <!-- Principal Friday Snapshot Card with Live Unticketed Work Roll-Up -->
+          <div class="card-tactile rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-surface to-sageSoft/50 space-y-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest bg-sageSoft text-sage border border-sageBorder px-2.5 py-0.5 rounded-full">
+                  Make Invisible Labor Visible
+                </span>
+                <span class="font-mono text-[11px] font-bold text-sage" id="snapshotCardHoursBadge">2h 05m unticketed logged</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-extrabold text-forest">1-Click Principal Weekly Snapshot</h3>
+              <p class="text-xs text-forestMuted leading-relaxed">
+                Automatically rolls up your <strong>Unticketed School Tasks & Emails Handled</strong> right alongside SupportHub tickets and Device Hub / AMP readiness—giving your Principal objective data for per-session or tech prep time.
+              </p>
+            </div>
+
+            <!-- Live Mini Roll-Up Breakdown inside Card -->
+            <div id="homeSnapshotMiniBreakdown" class="bg-surface/90 border border-oat rounded-2xl p-3.5 text-xs space-y-1.5">
+              <!-- Populated live by JS -->
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button onclick="switchWorkspace('tasks')" class="text-xs font-bold text-sage hover:underline">
+                + Add building work first
+              </button>
+              <button onclick="openPrincipalModal()" class="bg-sage hover:bg-sageHover text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+                Open & Copy Principal Brief ↗
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Hallway Self-Service Deflectors -->
+          <div class="card-tactile rounded-3xl p-5 space-y-3">
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-widest text-sage">At-A-Glance Pulse</span>
-              <h3 class="text-lg sm:text-xl font-extrabold text-forest">4-System Harmony</h3>
-              <p class="text-xs text-forestMuted mt-0.5">How your four NYCPS platforms fit together right now.</p>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-sage">Save 10 Minutes</span>
+              <h4 class="text-sm font-extrabold text-forest">1-Click Self-Service Deflectors</h4>
             </div>
-            <button onclick="togglePortalDrawer(true)" class="text-xs font-bold text-sage hover:underline">Which to use?</button>
-          </div>
-
-          <!-- 4 Calm Pillar Rows -->
-          <div class="space-y-2.5">
-            <!-- Pillar 1: Device Hub -->
-            <div class="p-3.5 rounded-2xl bg-canvas/80 border border-oat flex items-center justify-between gap-3">
-              <div class="space-y-0.5">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-terra"></span>
-                  <span class="text-xs font-extrabold text-forest">Device Hub</span>
-                  <span class="font-mono text-[10px] text-forestMuted">devices.schools.nyc</span>
-                </div>
-                <p class="text-[11px] text-forestMuted">1:1 student assignment & remote readiness</p>
-              </div>
-              <div class="text-right shrink-0">
-                <div id="harmonyDhPct" class="font-mono text-sm font-bold text-forest">97.2%</div>
-                <button onclick="switchWorkspace('devicehub')" class="text-[11px] font-bold text-terra hover:underline">486/500 students →</button>
-              </div>
-            </div>
-
-            <!-- Pillar 2: AMP -->
-            <div class="p-3.5 rounded-2xl bg-canvas/80 border border-oat flex items-center justify-between gap-3">
-              <div class="space-y-0.5">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-sage"></span>
-                  <span class="text-xs font-extrabold text-forest">AMP Portal</span>
-                  <span class="font-mono text-[10px] text-forestMuted">Physical Custody</span>
-                </div>
-                <p class="text-[11px] text-forestMuted">Building room & custodial inventory audit</p>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="font-mono text-sm font-bold text-forest">99.1%</div>
-                <button onclick="switchWorkspace('devicehub')" class="text-[11px] font-bold text-sage hover:underline">542 assets verified →</button>
-              </div>
-            </div>
-
-            <!-- Pillar 3: Intune / Google Admin -->
-            <div class="p-3.5 rounded-2xl bg-canvas/80 border border-oat flex items-center justify-between gap-3">
-              <div class="space-y-0.5">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-sage"></span>
-                  <span class="text-xs font-extrabold text-forest">Intune & MDM</span>
-                  <span class="font-mono text-[10px] text-forestMuted">Live Telemetry</span>
-                </div>
-                <p class="text-[11px] text-forestMuted">OS compliance & 5+ day active sign-ins</p>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="font-mono text-sm font-bold text-forest">94.8%</div>
-                <button onclick="filterDeviceTableFromHome('DRIFT')" class="text-[11px] font-bold text-sage hover:underline">6 drift checks →</button>
-              </div>
-            </div>
-
-            <!-- Pillar 4: SupportHub & Eureka -->
-            <div class="p-3.5 rounded-2xl bg-canvas/80 border border-oat flex items-center justify-between gap-3">
-              <div class="space-y-0.5">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-terra"></span>
-                  <span class="text-xs font-extrabold text-forest">SupportHub</span>
-                  <span class="font-mono text-[10px] text-forestMuted">supporthub.schools.nyc</span>
-                </div>
-                <p class="text-[11px] text-forestMuted">Repairs, Eureka warranty & BTO dispatch</p>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="font-mono text-sm font-bold text-forest">4 Open</div>
-                <button onclick="switchWorkspace('supporthub')" class="text-[11px] font-bold text-terra hover:underline">1 ready for BTO →</button>
-              </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button onclick="copyDeflector('staffPwd')" class="text-left p-3 rounded-2xl bg-canvas hover:bg-sageSoft/60 border border-oat transition">
+                <div class="text-xs font-bold text-forest">🔐 Staff Password</div>
+                <div class="text-[10px] text-forestMuted mt-0.5">SelfService / Eureka</div>
+              </button>
+              <button onclick="copyDeflector('studentLogin')" class="text-left p-3 rounded-2xl bg-canvas hover:bg-sageSoft/60 border border-oat transition">
+                <div class="text-xs font-bold text-forest">🎓 Student Login</div>
+                <div class="text-[10px] text-forestMuted mt-0.5">TeachHub Reset Steps</div>
+              </button>
+              <button onclick="copyDeflector('brokenScreen')" class="text-left p-3 rounded-2xl bg-canvas hover:bg-sageSoft/60 border border-oat transition">
+                <div class="text-xs font-bold text-forest">🩹 Broken Screen</div>
+                <div class="text-[10px] text-forestMuted mt-0.5">Loaner & Warranty</div>
+              </button>
             </div>
           </div>
+
         </div>
-      </div>
-
-      <!-- LOWER BENTO ROW: Hallway Interruption Deflector + Principal Friday Snapshot -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-
-        <!-- Hallway Interruption Deflector (7 cols) -->
-        <div class="lg:col-span-7 card-tactile rounded-3xl p-5 sm:p-6 space-y-3.5 flex flex-col justify-between">
-          <div>
-            <span class="text-[11px] font-bold uppercase tracking-widest text-sage">Save 10 Minutes Right Now</span>
-            <h3 class="text-base sm:text-lg font-extrabold text-forest mt-0.5">Polite Hallway Interruption Deflectors</h3>
-            <p class="text-xs text-forestMuted mt-0.5">
-              One click copies a warm, ready-to-send reply empowering staff to solve self-service issues without pulling you out of class.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-            <button onclick="copyDeflector('staffPwd')" class="text-left p-3.5 rounded-2xl bg-canvas hover:bg-sageSoft/60 border border-oat hover:border-sageBorder transition group">
-              <div class="text-base mb-1">🔐</div>
-              <div class="text-xs font-bold text-forest group-hover:text-sage">Staff Password / MFA</div>
-              <p class="text-[11px] text-forestMuted mt-1">Routes to <span class="font-mono">SelfService</span> & Eureka on Teams</p>
-              <div class="text-[11px] font-bold text-sage mt-2">Copy Polite Reply →</div>
-            </button>
-
-            <button onclick="copyDeflector('studentLogin')" class="text-left p-3.5 rounded-2xl bg-canvas hover:bg-sageSoft/60 border border-oat hover:border-sageBorder transition group">
-              <div class="text-base mb-1">🎓</div>
-              <div class="text-xs font-bold text-forest group-hover:text-sage">Student @nycstudents Login</div>
-              <p class="text-[11px] text-forestMuted mt-1">Classroom teacher reset steps via TeachHub</p>
-              <div class="text-[11px] font-bold text-sage mt-2">Copy Teacher Steps →</div>
-            </button>
-
-            <button onclick="copyDeflector('brokenScreen')" class="text-left p-3.5 rounded-2xl bg-canvas hover:bg-sageSoft/60 border border-oat hover:border-sageBorder transition group">
-              <div class="text-base mb-1">🩹</div>
-              <div class="text-xs font-bold text-forest group-hover:text-sage">Cracked Screen / Charger</div>
-              <p class="text-[11px] text-forestMuted mt-1">Loan Agreement check + AppleCare+ / 3-Yr swap</p>
-              <div class="text-[11px] font-bold text-sage mt-2">Copy Intake Protocol →</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Principal Friday Snapshot Card (5 cols) -->
-        <div class="lg:col-span-5 card-tactile rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-surface to-sageSoft/45 flex flex-col justify-between space-y-4">
-          <div class="space-y-1.5">
-            <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest bg-sageSoft text-sage border border-sageBorder px-2.5 py-0.5 rounded-full">
-              Make Invisible Labor Visible
-            </span>
-            <h3 class="text-base sm:text-lg font-extrabold text-forest">Principal Friday Snapshot</h3>
-            <p class="text-xs text-forestMuted leading-relaxed">
-              Generate an objective, plain-English weekly brief showing your Principal your school’s Pivot-to-Remote readiness, reconciled assets, and protected instructional hours—ideal for advocating for SPOC prep time or per-session support.
-            </p>
-          </div>
-          <div class="pt-1 flex flex-wrap items-center justify-between gap-3 border-t border-oat">
-            <div class="text-xs">
-              <span class="font-mono font-bold text-sage">~4.5 hrs</span>
-              <span class="text-forestMuted"> instructional time protected</span>
-            </div>
-            <button onclick="openPrincipalModal()" class="bg-sage hover:bg-sageHover text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
-              Generate Snapshot ↗
-            </button>
-          </div>
-        </div>
-
       </div>
     </main>
 
     <!-- =================================================================== -->
-    <!-- WORKSPACE 2: DEVICE HUB & 3-WAY SYNC (devices.schools.nyc + AMP + Intune) -->
+    <!-- WORKSPACE 2: MY SCHOOL TASKS & INVISIBLE WORK ("INVISIBLE HAT LOG") -->
+    <!-- =================================================================== -->
+    <section id="ws-tasks" class="hidden space-y-5 fade-up">
+
+      <!-- Header & Live Quantified Roll-Up Cards -->
+      <div class="card-tactile rounded-3xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="max-w-2xl">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-amberCalm bg-amberSoft border border-amberBorder px-2.5 py-0.5 rounded-full">
+                The Invisible Hat Tracker • Persisted in Browser
+              </span>
+              <span class="text-[11px] font-semibold text-sage bg-sageSoft border border-sageBorder px-2.5 py-0.5 rounded-full">
+                Auto-Rolls Into Principal Weekly Snapshot
+              </span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-forest mt-1.5">
+              📋 My School Tasks & Unticketed Building Work
+            </h2>
+            <p class="text-xs sm:text-sm text-forestMuted mt-1 leading-relaxed">
+              Capture the constant in-building maintenance, teacher emails, hallway rescues, cart rewiring, printer/Smartboard fixes, and testing prep that never become a SupportHub ticket—so nothing falls through the cracks and your real workload is documented.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openPrincipalModal()" class="bg-surface hover:bg-sageSoft text-sage border border-sageBorder text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
+              📊 Preview in Principal Snapshot
+            </button>
+            <button onclick="exportInvisibleWorkCsv()" class="bg-sage hover:bg-sageHover text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+              📥 Export Invisible Work CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Category Roll-Up Summary Tiles -->
+        <div id="invisibleCategorySummaryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Full Smart Task & Work Logger Form -->
+        <div class="bg-canvas border border-oat rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-forest flex items-center gap-2">
+              <span>➕ Add School Task or Log Unticketed Work</span>
+              <span class="text-[10px] font-semibold bg-surface text-forestMuted border border-oat px-2 py-0.5 rounded-full">
+                🛡️ Gentle Reminder: Room & Staff names only — no Student PII/OSIS
+              </span>
+            </div>
+            <button type="button" onclick="resetSampleInvisibleTasks()" class="text-[11px] font-semibold text-forestMuted hover:text-forest underline">
+              Reset Sample Data
+            </button>
+          </div>
+
+          <!-- 1-Click Quick Templates inside Tab -->
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="font-bold text-forestMuted mr-1">Quick Tap Templates:</span>
+            <button type="button" onclick="quickTemplateLog('Answered teacher tech emails & Clever/TeachHub login questions', 'EMAIL', 'Inbox / Staff', 10)" class="bg-surface hover:bg-sageSoft border border-oatDark hover:border-sageBorder text-forest font-semibold px-2.5 py-1.5 rounded-xl transition">
+              + Answered teacher tech email (10m)
+            </button>
+            <button type="button" onclick="quickTemplateLog('Classroom display / Smartboard HDMI cable & touch calibration fix', 'MAINT', 'Classroom AV', 15)" class="bg-surface hover:bg-sageSoft border border-oatDark hover:border-sageBorder text-forest font-semibold px-2.5 py-1.5 rounded-xl transition">
+              + Classroom display/cable fix (15m)
+            </button>
+            <button type="button" onclick="quickTemplateLog('Inspected Chromebook cart, replaced frayed chargers & neatened bays', 'MAINT', '3rd Fl Cart', 20)" class="bg-surface hover:bg-sageSoft border border-oatDark hover:border-sageBorder text-forest font-semibold px-2.5 py-1.5 rounded-xl transition">
+              + Cart check & charger maintenance (20m)
+            </button>
+            <button type="button" onclick="quickTemplateLog('Cleared printer jam, replaced toner & tested network print queue', 'MAINT', 'Main Office', 15)" class="bg-surface hover:bg-sageSoft border border-oatDark hover:border-sageBorder text-forest font-semibold px-2.5 py-1.5 rounded-xl transition">
+              + Printer/copier jam or toner (15m)
+            </button>
+            <button type="button" onclick="quickTemplateLog('Hallway walk-up account unlock / MFA self-service walkthrough', 'WALKUP', 'Hallway', 10)" class="bg-surface hover:bg-sageSoft border border-oatDark hover:border-sageBorder text-forest font-semibold px-2.5 py-1.5 rounded-xl transition">
+              + Hallway login/account assist (10m)
+            </button>
+          </div>
+
+          <form onsubmit="handleFullTaskSubmit(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end pt-1">
+            <div class="lg:col-span-5">
+              <label class="block text-[11px] font-bold text-forest mb-1">Task or Completed Work Description *</label>
+              <input id="fullTaskDesc" type="text" required placeholder="e.g., Swapped HDMI cable & recalibrated Smartboard in Rm 208" class="w-full rounded-xl bg-surface border border-oatDark px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage/30" />
+            </div>
+
+            <div class="lg:col-span-3">
+              <label class="block text-[11px] font-bold text-forest mb-1">Category</label>
+              <select id="fullTaskCat" class="w-full rounded-xl bg-surface border border-oatDark px-3 py-2.5 text-xs font-semibold text-forest">
+                <option value="MAINT">🔧 In-School Maintenance & Carts</option>
+                <option value="EMAIL">✉️ Emails & Staff Comms</option>
+                <option value="WALKUP">🚶 Hallway Walk-Up / Rescue</option>
+                <option value="OPS">🧪 School Ops & Testing Prep</option>
+                <option value="INV">📦 Local Inventory & Labeling</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-bold text-forest mb-1">Room / Requester (Optional)</label>
+              <input id="fullTaskRoom" type="text" placeholder="e.g., Rm 304 / Ms. Rivera" class="w-full rounded-xl bg-surface border border-oatDark px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-sage/30" />
+            </div>
+
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-bold text-forest mb-1">Status</label>
+              <select id="fullTaskStatus" class="w-full rounded-xl bg-surface border border-oatDark px-3 py-2.5 text-xs font-bold text-forest">
+                <option value="DONE" selected>✓ Done (Logged Work)</option>
+                <option value="TODO">⏳ To Do (Upcoming)</option>
+                <option value="INPROG">🔄 In Progress</option>
+              </select>
+            </div>
+
+            <!-- Time Spent Quick Pills + Custom Minutes Input + Submit -->
+            <div class="lg:col-span-12 flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-bold text-forest mr-1">Time Spent / Est:</span>
+                <button type="button" onclick="selectTimePill(5)" data-mins="5" class="time-pill bg-surface border border-oatDark text-forest text-xs font-mono font-semibold px-2.5 py-1 rounded-lg">5m</button>
+                <button type="button" onclick="selectTimePill(15)" data-mins="15" class="time-pill bg-sage text-white border border-sage text-xs font-mono font-bold px-2.5 py-1 rounded-lg">15m</button>
+                <button type="button" onclick="selectTimePill(30)" data-mins="30" class="time-pill bg-surface border border-oatDark text-forest text-xs font-mono font-semibold px-2.5 py-1 rounded-lg">30m</button>
+                <button type="button" onclick="selectTimePill(45)" data-mins="45" class="time-pill bg-surface border border-oatDark text-forest text-xs font-mono font-semibold px-2.5 py-1 rounded-lg">45m</button>
+                <button type="button" onclick="selectTimePill(60)" data-mins="60" class="time-pill bg-surface border border-oatDark text-forest text-xs font-mono font-semibold px-2.5 py-1 rounded-lg">60m+</button>
+                <div class="flex items-center gap-1 ml-1">
+                  <input id="fullTaskCustomMins" type="number" min="1" max="480" value="15" class="w-16 font-mono text-xs font-bold text-center rounded-lg bg-surface border border-oatDark px-2 py-1" />
+                  <span class="text-[11px] text-forestMuted">mins</span>
+                </div>
+              </div>
+
+              <button type="submit" class="bg-sage hover:bg-sageHover text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm transition">
+                + Save to My School Work Log
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Filter Controls (Status + Category + Search) -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setTaskStatusFilter('ALL')" data-st="ALL" class="task-st-pill bg-forest text-white text-xs font-bold px-3 py-1.5 rounded-full transition">All Entries</button>
+            <button onclick="setTaskStatusFilter('OPEN')" data-st="OPEN" class="task-st-pill bg-canvas text-forest border border-oatDark text-xs font-semibold px-3 py-1.5 rounded-full transition">⏳ Open To-Dos</button>
+            <button onclick="setTaskStatusFilter('DONE')" data-st="DONE" class="task-st-pill bg-canvas text-forest border border-oatDark text-xs font-semibold px-3 py-1.5 rounded-full transition">✓ Completed Log</button>
+
+            <select id="taskCatFilterSelect" onchange="renderInvisibleTasksList()" class="ml-1 rounded-full bg-canvas border border-oatDark px-3 py-1.5 text-xs font-semibold text-forest">
+              <option value="ALL">All Categories</option>
+              <option value="MAINT">🔧 In-School Maint & Carts</option>
+              <option value="EMAIL">✉️ Emails & Staff Comms</option>
+              <option value="WALKUP">🚶 Hallway Walk-Up / Rescue</option>
+              <option value="OPS">🧪 School Ops & Testing Prep</option>
+              <option value="INV">📦 Local Inventory & Labeling</option>
+            </select>
+          </div>
+
+          <div class="w-full sm:w-64">
+            <input id="taskSearchInput" oninput="renderInvisibleTasksList()" type="text" placeholder="Search room, staff, keyword..." class="w-full rounded-xl bg-canvas border border-oatDark px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sage/30" />
+          </div>
+        </div>
+
+        <!-- Task & Invisible Work Cards List -->
+        <div id="invisibleTasksListContainer" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- WORKSPACE 3: DEVICES & HUB (3-WAY SYNC: Device Hub + AMP + Intune)  -->
     <!-- =================================================================== -->
     <section id="ws-devicehub" class="hidden space-y-5 fade-up">
 
@@ -505,21 +708,20 @@
         <div class="card-tactile rounded-2xl p-4 border-t-4 border-t-lav">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-forest">3. Intune / Google Admin</span>
-            <span class="font-mono text-[10px] bg-lavSoft text-lav px-2 py-0.5 rounded">5+ Day Check-In</span>
+            <span class="font-mono text-[10px] bg-lavSoft text-lav px-2 py-0.5 rounded">5+ Day Telemetry</span>
           </div>
           <p class="text-xs text-forestMuted mt-1 leading-relaxed">
-            Shows OS health and <strong>who actually signed in across 5+ consecutive school days</strong> so one-period borrows never cause false mismatches.
+            Confidence-scored check: flags drift only when a different user signs in across <strong>5+ consecutive school days</strong> so 1-period borrows never corrupt AMP.
           </p>
         </div>
       </div>
 
-      <!-- Student Assignment & Pivot-to-Remote Readiness Bar -->
       <div class="card-tactile rounded-3xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-widest text-sage">Winter Pivot-to-Remote Readiness</span>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-sage">Confidence-Scored Staged Reconciliation</span>
             <h2 class="text-xl sm:text-2xl font-extrabold text-forest mt-0.5">
-              Device Hub 1:1 Student Assignment & 3-Way Sync
+              Device Hub 1:1 Student Assignment & AMP / Intune Sync
             </h2>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -527,7 +729,7 @@
               📥 Export Staged Device Hub CSV
             </button>
             <button onclick="exportAmpCsv()" class="bg-surface hover:bg-oat/60 text-forest border border-oatDark text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-              📥 Export AMP Custodial CSV
+              📥 Export Official AMP Bulk CSV
             </button>
           </div>
         </div>
@@ -552,13 +754,13 @@
           </div>
         </div>
 
-        <!-- Quick Scan / Assign Staging Widget (Ed Law 2-d Safe Masked Cohort Refs!) -->
+        <!-- Quick Scan / Assign Staging Widget (Ed Law 2-d Safe Masked Cohort Refs) -->
         <form onsubmit="stageNewStudentAssignment(event)" class="bg-sageSoft/45 border border-sageBorder rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-extrabold text-sage flex items-center gap-2">
               <span>⚡ Quick Stage 1:1 Student Assignment for Device Hub</span>
               <span class="text-[10px] font-semibold bg-surface text-forestMuted border border-oat px-2 py-0.5 rounded-full">
-                🛡️ Ed Law 2-d Safe: Uses Masked Homeroom Ref (Zero Raw Student PII Stored)
+                🛡️ Ed Law 2-d Safe: Masked Homeroom Ref (Zero Raw Student PII Stored)
               </span>
             </div>
           </div>
@@ -582,7 +784,7 @@
             </div>
             <div class="sm:col-span-3 flex items-center justify-between sm:justify-end gap-2.5">
               <label class="flex items-center gap-1.5 text-xs font-semibold text-forest cursor-pointer select-none">
-                <input id="stageLoanSigned" type="checkbox" checked class="accent-[#28665E] rounded" />
+                <input id="stageLoanSigned" type="checkbox" checked class="accent-[#2C6E58] rounded" />
                 <span>Loan Form Signed</span>
               </label>
               <button type="submit" class="bg-sage hover:bg-sageHover text-white text-xs font-bold px-3.5 py-2 rounded-xl transition shrink-0">
@@ -642,7 +844,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- WORKSPACE 3: SUPPORTHUB & PRE-FLIGHT (supporthub.schools.nyc + BTO) -->
+    <!-- WORKSPACE 4: SUPPORTHUB PRE-FLIGHT (supporthub.schools.nyc + BTO)   -->
     <!-- =================================================================== -->
     <section id="ws-supporthub" class="hidden space-y-5 fade-up">
 
@@ -651,14 +853,19 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-widest text-sage">Save Once • Auto-Applied Everywhere</span>
-            <h2 class="text-lg sm:text-xl font-extrabold text-forest">Saved Building Dispatch Profile (<span class="font-mono">14K404</span>)</h2>
+            <h2 class="text-lg sm:text-xl font-extrabold text-forest">Saved Building Dispatch Profile (<span class="font-mono">DBN 14K404</span>)</h2>
             <p class="guided-only text-xs text-forestMuted mt-0.5">
               DIIT Field Tech Support (FTS) tickets often stall when missing a secondary contact or bell-schedule room access hours. Editing here pre-fills every ticket below.
             </p>
           </div>
-          <span class="text-[11px] font-semibold bg-sageSoft text-sage border border-sageBorder px-3 py-1 rounded-full">
-            FTS Visit Day: <strong id="ftsDayLabel">Wednesdays</strong>
-          </span>
+          <div class="flex items-center gap-2">
+            <button onclick="copyDeflector('staffPwd')" class="text-xs font-bold bg-canvas hover:bg-sageSoft text-sage border border-sageBorder px-3 py-1.5 rounded-xl transition">
+              🔐 1-Click Staff Password / Eureka Deflector
+            </button>
+            <span class="text-[11px] font-semibold bg-sageSoft text-sage border border-sageBorder px-3 py-1.5 rounded-full">
+              FTS Visit: <strong id="ftsDayLabel">Wednesdays</strong>
+            </span>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -697,11 +904,12 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div class="sm:col-span-1">
+            <div>
               <label class="block font-bold text-forest mb-1">Issue Category</label>
               <select id="pfCategory" onchange="updatePreFlightPreview()" class="w-full rounded-xl bg-canvas border border-oatDark px-3 py-2 font-medium">
                 <option value="AppleCare+ iPad Repair">AppleCare+ iPad Repair</option>
                 <option value="Chromebook 3-Yr Warranty">Chromebook 3-Yr Warranty</option>
+                <option value="Classroom AV / Smartboard / Printer">Classroom AV / Smartboard / Printer</option>
                 <option value="Central AT CattechSupport">Central AT (CattechSupport)</option>
                 <option value="Network / Wi-Fi CBT Readiness">Network / Wi-Fi CBT Readiness</option>
                 <option value="Lost / Stolen NYPD Report">Lost / Stolen (NYPD Report)</option>
@@ -718,7 +926,7 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-forest mb-1">Brief Symptom & Troubleshooting Completed</label>
+            <label class="block text-xs font-bold text-forest mb-1">Brief Symptom & Local Troubleshooting Completed</label>
             <input id="pfSymptom" oninput="updatePreFlightPreview()" type="text" value="Cracked digitizer glass; device placed in Lost/Repair mode, Student Loan Agreement verified on file." class="w-full rounded-xl bg-canvas border border-oatDark px-3 py-2 text-xs" />
           </div>
 
@@ -758,7 +966,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- WORKSPACE 4: GEMINI CALM COPILOT & PLAYBOOKS (Ed Law 2-d Guardrail) -->
+    <!-- WORKSPACE 5: GEMINI CALM COPILOT (Live NY Ed Law 2-d PII Scrubber)  -->
     <!-- =================================================================== -->
     <section id="ws-copilot" class="hidden space-y-5 fade-up">
 
@@ -781,11 +989,11 @@
           </button>
         </div>
 
-        <!-- 4 One-Click Stress-Relief Copilot Presets -->
+        <!-- 4 One-Click Stress-Relief Copilot Presets (Updated for Building Tasks + Prep Triage!) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <button onclick="loadCopilotPreset('scrubEmail')" class="text-left p-3.5 rounded-2xl bg-canvas hover:bg-sageSoft/55 border border-oat hover:border-sageBorder transition">
-            <div class="text-xs font-extrabold text-forest">🛡️ 1. Scrub Teacher Email → Ticket</div>
-            <p class="text-[11px] text-forestMuted mt-1">Pre-loads mock OSIS <span class="font-mono">#219485732</span> so you see live Ed Law 2-d redaction</p>
+            <div class="text-xs font-extrabold text-forest">🛡️ 1. Scrub Email → Ticket or Task</div>
+            <p class="text-[11px] text-forestMuted mt-1">Masks mock OSIS <span class="font-mono">#219485732</span> & decides SupportHub Ticket vs. Local School Task</p>
           </button>
 
           <button onclick="loadCopilotPreset('winterNotice')" class="text-left p-3.5 rounded-2xl bg-canvas hover:bg-sageSoft/55 border border-oat hover:border-sageBorder transition">
@@ -795,7 +1003,7 @@
 
           <button onclick="loadCopilotPreset('triage35')" class="text-left p-3.5 rounded-2xl bg-canvas hover:bg-sageSoft/55 border border-oat hover:border-sageBorder transition">
             <div class="text-xs font-extrabold text-forest">⏱️ 3. Triage My 35-Min Prep Period</div>
-            <p class="text-[11px] text-forestMuted mt-1">Sequences your live 14K404 Device Hub & SupportHub tasks calmly</p>
+            <p class="text-[11px] text-forestMuted mt-1">Sequences Device Hub, SupportHub & your open <strong>Custom Building Tasks</strong></p>
           </button>
 
           <button onclick="loadCopilotPreset('lostStolen')" class="text-left p-3.5 rounded-2xl bg-canvas hover:bg-sageSoft/55 border border-oat hover:border-sageBorder transition">
@@ -837,7 +1045,7 @@
         <div id="copilotChatStream" class="bg-canvas border border-oat rounded-2xl p-4 max-h-[380px] overflow-y-auto space-y-3">
           <div class="bg-surface border border-oat rounded-2xl p-4 text-xs sm:text-sm text-forest leading-relaxed">
             <div class="font-bold text-sage text-xs mb-1">🌿 Sanctuary Copilot Ready</div>
-            Try clicking <strong>"🛡️ 1. Scrub Teacher Email → Ticket"</strong> above to watch the NY Ed Law 2-d scrubber automatically mask a student name, 9-digit OSIS, email, and phone number in real time before generating your SupportHub ticket!
+            Try <strong>"⏱️ 3. Triage My 35-Min Prep Period"</strong> to have Gemini weave your live open <strong>Custom School Tasks</strong> together with your Device Hub and SupportHub items, or test <strong>"🛡️ 1. Scrub Email → Ticket or Task"</strong> to see live Ed Law 2-d PII redaction!
           </div>
         </div>
       </div>
@@ -859,7 +1067,7 @@
             <h4 class="text-sm font-bold text-forest mt-2">DIITSPP Weekly Office Hours</h4>
             <p class="text-xs text-forestMuted mt-1">Drop-in Microsoft Teams sessions with DIIT Support & BTO engineers every Tuesday & Thursday.</p>
           </div>
-          <button onclick="showToast('📅 Saved DIITSPP Office Hours placeholder to your prep list!')" class="text-left text-xs font-bold text-sage hover:underline">Save Drop-In Slot →</button>
+          <button onclick="quickTemplateLog('Attended DIITSPP Office Hours & synced with BTO engineer', 'OPS', 'Teams / DIITSPP', 30)" class="text-left text-xs font-bold text-sage hover:underline">+ Log 30m Office Hours to Work Log →</button>
         </div>
 
         <div class="card-tactile rounded-2xl p-4 flex flex-col justify-between space-y-3">
@@ -893,16 +1101,15 @@
     <div class="p-5 border-b border-oat flex items-start justify-between gap-3 bg-canvas">
       <div>
         <span class="text-[10px] font-extrabold uppercase tracking-widest text-sage">Zero-Jargon Quick Reference</span>
-        <h3 class="text-lg font-extrabold text-forest">🧭 Which NYCPS System Do I Use?</h3>
-        <p class="text-xs text-forestMuted">Plain-English matrix + searchable SPOC acronym glossary.</p>
+        <h3 class="text-lg font-extrabold text-forest">🧭 4-Portal Cheat Sheet & Glossary</h3>
+        <p class="text-xs text-forestMuted">When to use Device Hub, AMP, Intune, SupportHub/Eureka + SPOC acronyms.</p>
       </div>
       <button onclick="togglePortalDrawer(false)" class="w-8 h-8 rounded-xl bg-surface border border-oatDark text-forest font-bold hover:bg-oat">✕</button>
     </div>
 
     <div class="p-5 overflow-y-auto flex-1 space-y-6 text-xs">
-      <!-- 5-Portal Comparison Cards -->
       <div class="space-y-2.5">
-        <h4 class="font-extrabold uppercase tracking-wider text-[11px] text-forestMuted">Core SPOC Portals</h4>
+        <h4 class="font-extrabold uppercase tracking-wider text-[11px] text-forestMuted">Which NYCPS Portal Do I Use?</h4>
 
         <div class="p-3.5 rounded-2xl bg-canvas border border-oat space-y-1">
           <div class="flex items-center justify-between">
@@ -925,7 +1132,7 @@
             <span class="font-extrabold text-forest">3. Microsoft Intune / Google Admin</span>
             <span class="text-[10px] font-bold bg-lavSoft text-lav px-2 py-0.5 rounded-full">MDM & Apps</span>
           </div>
-          <p class="text-forestMuted"><strong>Use when:</strong> Checking last check-in user, pushing VPP apps or CBT Secure Browsers remotely, or placing a missing device in Remote Lock/Lost Mode.</p>
+          <p class="text-forestMuted"><strong>Use when:</strong> Checking 5+ consecutive day check-in telemetry, pushing VPP apps or CBT Secure Browsers remotely, or placing a missing unit in Lost Mode.</p>
         </div>
 
         <div class="p-3.5 rounded-2xl bg-canvas border border-oat space-y-1">
@@ -936,21 +1143,19 @@
           <p class="text-forestMuted"><strong>Use when:</strong> Checking AppleCare+ / 3-Yr Chromebook warranties via Eureka, requesting FTS repairs, or escalating tickets open &gt;5 business days to BTO.</p>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-canvas border border-oat space-y-1">
+        <div class="p-3.5 rounded-2xl bg-amberSoft/60 border border-amberBorder space-y-1">
           <div class="flex items-center justify-between">
-            <span class="font-extrabold text-forest">5. SPOC NOC (Network Operations View)</span>
-            <span class="text-[10px] font-bold bg-sageSoft text-sage px-2 py-0.5 rounded-full">Wi-Fi & Switches</span>
+            <span class="font-extrabold text-forest">+ SPOC Sanctuary Invisible Work Log</span>
+            <span class="text-[10px] font-bold bg-surface text-amberCalm px-2 py-0.5 rounded-full">Unticketed Labor</span>
           </div>
-          <p class="text-forestMuted"><strong>Use when:</strong> Checking whether a dead Wi-Fi zone in Room 304 is a single laptop issue or an offline Wireless Access Point (WAP) / building switch.</p>
+          <p class="text-forestMuted"><strong>Use when:</strong> Logging in-building cable/Smartboard fixes, cart rewiring, staff emails, printer jams, and testing prep that don't require a DIIT ticket.</p>
         </div>
       </div>
 
       <!-- Searchable Acronym Glossary -->
       <div class="space-y-3 pt-2 border-t border-oat">
-        <div class="flex items-center justify-between gap-2">
-          <h4 class="font-extrabold uppercase tracking-wider text-[11px] text-forestMuted">Searchable NYCPS SPOC Glossary</h4>
-        </div>
-        <input id="glossarySearch" oninput="renderGlossaryList()" type="text" placeholder="Search DBN, BTO, FTS, STH, OSIS, RMA, ERMA..." class="w-full rounded-xl bg-canvas border border-oatDark px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sage/30" />
+        <h4 class="font-extrabold uppercase tracking-wider text-[11px] text-forestMuted">Searchable NYCPS SPOC Glossary</h4>
+        <input id="glossarySearch" oninput="renderGlossaryList()" type="text" placeholder="Search DBN, BTO, FTS, STH, AT, OSIS, RMA..." class="w-full rounded-xl bg-canvas border border-oatDark px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sage/30" />
         <div id="glossaryContainer" class="space-y-2">
           <!-- Populated by JS -->
         </div>
@@ -959,10 +1164,10 @@
   </aside>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: PRINCIPAL FRIDAY SNAPSHOT / GENERIC DETAIL MODAL               -->
+  <!-- MODAL: PRINCIPAL WEEKLY SNAPSHOT / DETAIL MODAL                       -->
   <!-- ===================================================================== -->
   <div id="sanctuaryModal" class="fixed inset-0 bg-forest/45 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="card-tactile rounded-3xl max-w-xl w-full p-6 sm:p-7 space-y-4 fade-up">
+    <div class="card-tactile rounded-3xl max-w-2xl w-full p-6 sm:p-7 space-y-4 fade-up max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
         <div>
           <span id="modalEyebrow" class="text-[10px] font-extrabold uppercase tracking-widest text-sage bg-sageSoft px-2.5 py-0.5 rounded-full">Summary</span>
@@ -981,24 +1186,167 @@
   <div id="toastStack" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
 
   <!-- ===================================================================== -->
-  <!-- APPLICATION STATE, GUARDRAILS & LIVE GEMINI API                       -->
+  <!-- APPLICATION STATE, INVISIBLE WORK TRACKER, GUARDRAILS & GEMINI API    -->
   <!-- ===================================================================== -->
   <script>
     // --- CORE STATE ---
-    let currentHat = 'prep';      // 'prep' | 'zen'
-    let currentLens = 'guided';   // 'guided' | 'pro'
+    let currentHat = 'prep';        // 'prep' | 'zen'
+    let currentLens = 'guided';     // 'guided' | 'pro'
     let activeDhFilter = 'ALL';
+    let activeTaskStatusFilter = 'ALL'; // 'ALL' | 'OPEN' | 'DONE'
     let seasonalOpen = true;
-    let parkedZenNotes = [];
+    let currentSeasonKey = 'winter';
 
-    // Stats for Device Hub bar
+    const INVISIBLE_STORAGE_KEY = 'spoc_sanctuary_invisible_tasks_v2';
+
+    // Category Metadata for Unticketed Building Work
+    const TASK_CATEGORIES = {
+      MAINT: {
+        key: 'MAINT',
+        icon: '🔧',
+        short: 'Maint & Carts',
+        label: 'In-School Maintenance & Carts',
+        badgeClass: 'bg-sageSoft text-sage border-sageBorder'
+      },
+      EMAIL: {
+        key: 'EMAIL',
+        icon: '✉️',
+        short: 'Emails & Comms',
+        label: 'Emails & Staff Comms',
+        badgeClass: 'bg-lavSoft text-lav border-lavBorder'
+      },
+      WALKUP: {
+        key: 'WALKUP',
+        icon: '🚶',
+        short: 'Classroom Rescues',
+        label: 'Hallway Walk-Up / Classroom Rescue',
+        badgeClass: 'bg-amberSoft text-amberCalm border-amberBorder'
+      },
+      OPS: {
+        key: 'OPS',
+        icon: '🧪',
+        short: 'Testing & Ops',
+        label: 'School Ops & Testing Prep',
+        badgeClass: 'bg-terraSoft text-terra border-terraBorder'
+      },
+      INV: {
+        key: 'INV',
+        icon: '📦',
+        short: 'Local Inventory',
+        label: 'Local Inventory & Labeling',
+        badgeClass: 'bg-oat text-forest border-oatDark'
+      }
+    };
+
+    // 4 Realistic Pre-Populated NYCPS SPOC Sample Entries
+    const DEFAULT_INVISIBLE_TASKS = [
+      {
+        id: 'it_1',
+        desc: 'Swapped faulty HDMI cable & recalibrated Smartboard touch display before Period 3 ELA',
+        category: 'MAINT',
+        room: 'Rm 208 / Mr. Davis',
+        minutes: 20,
+        status: 'DONE',
+        createdAt: 'Today • 8:40 AM',
+        source: 'Quick Log'
+      },
+      {
+        id: 'it_2',
+        desc: 'Replied to 5 teacher & parent coordinator emails on Clever, TeachHub & Loan Agreement forms',
+        category: 'EMAIL',
+        room: 'Staff & Family Inbox',
+        minutes: 25,
+        status: 'DONE',
+        createdAt: 'Today • 9:15 AM',
+        source: 'Quick Log'
+      },
+      {
+        id: 'it_3',
+        desc: 'Re-wired 3rd Floor Chromebook Cart B, replaced 4 missing USB-C chargers & labeled bays 1–30',
+        category: 'MAINT',
+        room: '3rd Fl • Rm 304 Cart B',
+        minutes: 45,
+        status: 'DONE',
+        createdAt: 'Yesterday • 1:50 PM',
+        source: 'Work Log'
+      },
+      {
+        id: 'it_4',
+        desc: 'Test auditorium projector, wireless mic & HDMI dongle ahead of Friday school assembly + check Rm 112 printer toner',
+        category: 'OPS',
+        room: 'Auditorium & Rm 112',
+        minutes: 35,
+        status: 'TODO',
+        createdAt: 'Today • Planned Prep',
+        source: 'School Task'
+      }
+    ];
+
+    let invisibleTasks = loadInvisibleTasksFromStorage();
+
+    function loadInvisibleTasksFromStorage() {
+      try {
+        const raw = localStorage.getItem(INVISIBLE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        // Fallback if localStorage restricted in iframe
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_INVISIBLE_TASKS));
+    }
+
+    function saveInvisibleTasksToStorage() {
+      try {
+        localStorage.setItem(INVISIBLE_STORAGE_KEY, JSON.stringify(invisibleTasks));
+      } catch (e) {
+        // Safe no-op if storage blocked
+      }
+    }
+
+    // Seasonal Lifecycle Playbooks
+    const SEASON_PLAYBOOKS = {
+      winter: {
+        icon: '❄️',
+        headline: 'Winter Weather Pivot-to-Remote Check — Verify every student is assigned in devices.schools.nyc & has a Loan Agreement',
+        steps: [
+          { text: 'Confirm STH LTE iPads active & assigned', done: true },
+          { text: 'Test TeachHub & Google Classroom student logins', done: true },
+          { text: 'Verify spare USB-C / Lightning chargers in Main Office', done: true },
+          { text: 'Assign 14 new transfers in Device Hub + collect 9 Loan Forms', done: false }
+        ]
+      },
+      cbt: {
+        icon: '🧪',
+        headline: 'NYS Computer-Based Testing (CBT) Readiness — Verify Secure Browsers, SPOC NOC Wi-Fi & 10% charged loaner buffer',
+        steps: [
+          { text: 'Power on testing carts 48h early for Intune Nextera push', done: true },
+          { text: 'Verify 28/28 classroom WAPs online in SPOC NOC', done: true },
+          { text: 'Confirm Central AT IEP testing accommodations ready', done: true },
+          { text: 'Stage 10% charged spare loaners & headphone bins per floor', done: false }
+        ]
+      },
+      spring: {
+        icon: '📦',
+        headline: 'Spring AMP Physical Inventory & Graduating Collection — Reconcile rooms, collect chargers & certify custody',
+        steps: [
+          { text: 'Export AMP Room Custody list & distribute cart checklists', done: true },
+          { text: 'Flag damaged units for AppleCare+ / 3-Yr Chromebook RMA', done: true },
+          { text: 'Generate bilingual family device return notices for seniors', done: false },
+          { text: 'Unassign departing students in Device Hub upon collection', done: false }
+        ]
+      }
+    };
+
+    // Device Hub Stats
     let dhStats = {
       enrolled: 500,
       assigned: 486,
       loanMissing: 9
     };
 
-    // "Rule of 3" Queue (with reserve items that calmly rotate in when one is marked Done)
+    // "Rule of 3" Focus Queue
     const initialFocusQueue = [
       {
         id: 'f1',
@@ -1029,12 +1377,12 @@
       },
       {
         id: 'f4',
-        tag: 'Loan Forms',
-        tagStyle: 'bg-oat text-forest border-oatDark',
-        title: 'Send gentle English/Spanish reminder for 9 pending Student Device Loan Agreements in HR-402.',
-        why: 'Keeps family loan records complete in devices.schools.nyc without manual paper chasing.',
-        ctaText: 'Draft Bilingual Note in Copilot →',
-        ctaAction: "loadCopilotPreset('winterNotice')"
+        tag: 'Unticketed School Ops',
+        tagStyle: 'bg-amberSoft text-amberCalm border-amberBorder',
+        title: 'Complete open school task: Test auditorium projector & wireless mic ahead of Friday assembly.',
+        why: 'Logged inside your Invisible Hat Tracker so non-ticketed building event prep counts in your Principal Weekly Snapshot.',
+        ctaText: 'Open My School Tasks & Work Log →',
+        ctaAction: "switchWorkspace('tasks')"
       }
     ];
 
@@ -1049,7 +1397,6 @@
         model: 'Chromebook 3110 (3-Yr Warranty)',
         ampLoc: 'Rm 402 • Spare Shelf',
         dhStatus: 'UNASSIGNED',
-        dhLabel: 'Needs Device Hub Assignment',
         studentRef: 'Pending Transfer (HR-402)',
         loanSigned: false,
         intuneCheck: 'Active today • Ready to assign',
@@ -1063,10 +1410,9 @@
         model: 'iPad 9th Gen Wi-Fi (AppleCare+)',
         ampLoc: 'Rm 204 • Cart A',
         dhStatus: 'UNASSIGNED',
-        dhLabel: 'Needs Device Hub Assignment',
         studentRef: 'New Intake (HR-204)',
         loanSigned: false,
-        intuneCheck: 'Compliant • iOS 18.1',
+        intuneCheck: 'Compliant • iOS 18.2',
         drift: false,
         protectedType: null
       },
@@ -1077,7 +1423,6 @@
         model: 'iPad 9th Gen Cellular LTE',
         ampLoc: 'Assigned 1:1 • STH Priority',
         dhStatus: 'ASSIGNED',
-        dhLabel: 'Assigned + Loan Signed',
         studentRef: 'HR-301 • Student #S04',
         loanSigned: true,
         intuneCheck: '5/5 days consistent user ✓',
@@ -1091,7 +1436,6 @@
         model: 'iPad Pro 11" + TouchChat Case',
         ampLoc: 'Rm 105 • Central AT Kit',
         dhStatus: 'ASSIGNED',
-        dhLabel: 'Assigned + Loan Signed',
         studentRef: 'HR-105 • Student #AT2',
         loanSigned: true,
         intuneCheck: '5/5 days consistent user ✓',
@@ -1105,10 +1449,9 @@
         model: 'Chromebook 3110 (3-Yr Warranty)',
         ampLoc: 'Cart 2B • Slot 06',
         dhStatus: 'DRIFT',
-        dhLabel: 'Assigned: HR-202 • #C11',
         studentRef: 'HR-202 • Student #C11',
         loanSigned: true,
-        intuneCheck: '⚠️ Signed in 6 days by HR-202 • #C18',
+        intuneCheck: '⚠️ Signed in 6 days by HR-202 • #C18 (95% conf.)',
         drift: true,
         protectedType: null
       },
@@ -1119,7 +1462,6 @@
         model: 'Windows Autopilot Laptop',
         ampLoc: 'Rm 309 • STEM Lab',
         dhStatus: 'LOAN_MISSING',
-        dhLabel: 'Assigned • Loan Form Pending',
         studentRef: 'HR-309 • Student #W09',
         loanSigned: false,
         intuneCheck: '5/5 days consistent user ✓',
@@ -1133,10 +1475,9 @@
         model: 'Chromebook 3110 (3-Yr Warranty)',
         ampLoc: 'Cart 2B • Slot 14',
         dhStatus: 'DRIFT',
-        dhLabel: 'Assigned: HR-202 • #C03',
         studentRef: 'HR-202 • Student #C03',
         loanSigned: true,
-        intuneCheck: '⚠️ Signed in 7 days by HR-202 • #C09',
+        intuneCheck: '⚠️ Signed in 7 days by HR-202 • #C09 (98% conf.)',
         drift: true,
         protectedType: null
       }
@@ -1180,19 +1521,28 @@
 
     // Searchable NYCPS SPOC Glossary
     const glossaryTerms = [
-      { term: 'Device Hub', code: 'devices.schools.nyc', def: 'The NYCPS portal where SPOCs assign specific 1:1 devices directly to enrolled students and record signed Student Device Loan Agreements for remote-learning readiness.' },
+      { term: 'DBN', code: 'District-Borough-Number', def: 'Your school’s unique 6-character NYCPS identifier (e.g., 14K404 = District 14, Brooklyn, School 404) used across AMP, Device Hub, and SupportHub.' },
+      { term: 'Device Hub', code: 'devices.schools.nyc', def: 'The NYCPS portal where SPOCs assign specific 1:1 devices directly to enrolled students and record signed Student Device Loan Agreements for remote readiness.' },
       { term: 'AMP', code: 'Asset Management Portal', def: 'The official custodial & financial inventory record tracking every hardware serial/asset tag assigned to your school DBN, rooms, staff, or salvage/lost status.' },
-      { term: 'Intune', code: 'Microsoft Intune / MDM', def: 'Cloud Mobile Device Management platform used by DIIT to push apps, enforce security/CBT browsers, check last active user telemetry, and trigger Remote Lock.' },
-      { term: 'BTO', code: 'Borough Technology Office', def: 'Your regional DIIT field leadership & escalation team (e.g., BTO Brooklyn) supporting school SPOCs when tickets pass the 5-business-day SLA or high-impact blockers occur.' },
-      { term: 'FTS', code: 'Field Tech Support', def: 'Your school’s scheduled on-site DIIT technician who handles physical troubleshooting, pickups, and escalated classroom hardware issues.' },
-      { term: 'STH', code: 'Students in Temporary Housing', def: 'Priority equity cohort receiving LTE-enabled DOE devices. STH assets are protected and must not be absorbed into general classroom carts.' },
-      { term: 'OSIS', code: '9-Digit Student ID', def: 'Confidential NYCPS student identification number protected under NY Education Law 2-d; automatically redacted by SPOC Sanctuary before AI prompts.' },
-      { term: 'RMA', code: 'Return Merchandise Authorization', def: 'Authorized warranty repair/replacement shipping authorization generated after Eureka/SupportHub verifies AppleCare+ or 3-year OEM coverage.' },
-      { term: 'ERMA', code: 'Ed Law 2-d Vendor Portal', def: 'NYCPS catalog showing whether a 3rd-party instructional website or software vendor has signed the mandatory student data privacy agreement.' },
-      { term: 'SPOC NOC', code: 'Network Operations Center View', def: 'Read-only health dashboard showing whether your building’s switches, routers, and classroom Wireless Access Points (WAPs) are online.' }
+      { term: 'BTO', code: 'Borough Technology Office', def: 'Your regional DIIT field leadership & escalation team (e.g., BTO Brooklyn) supporting SPOCs when tickets pass the 5-business-day SLA or high-impact blockers occur.' },
+      { term: 'FTS', code: 'Field Tech Support', def: 'Your school’s scheduled on-site DIIT technician who handles physical troubleshooting, hardware pickups, and escalated classroom issues.' },
+      { term: 'STH', code: 'Students in Temporary Housing', def: 'Priority equity cohort receiving LTE-enabled DOE devices. STH assets are locked against accidental absorption into general classroom carts.' },
+      { term: 'AT', code: 'Central Assistive Technology', def: 'IEP-mandated specialized hardware/software managed with CattechSupport@schools.nyc.gov. Never reassign to general pools.' },
+      { term: 'OSIS', code: '9-Digit Student ID', def: 'Confidential NYCPS student identification number protected under NY Education Law 2-d; automatically scrubbed by SPOC Sanctuary before AI prompts.' },
+      { term: 'RMA', code: 'Return Merchandise Authorization', def: 'Authorized warranty repair/replacement shipping workflow triggered after Eureka/SupportHub verifies AppleCare+ or 3-year OEM coverage.' }
     ];
 
-    // --- HAT MODE: ZEN TEACHING vs SPOC PREP ---
+    // --- HELPER: FORMAT MINUTES CLEANLY ---
+    function formatMinutes(totalMins) {
+      const mins = Math.max(0, Number(totalMins) || 0);
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h === 0) return `${m}m`;
+      if (m === 0) return `${h}h`;
+      return `${h}h ${m < 10 ? '0' + m : m}m`;
+    }
+
+    // --- HAT MODE: ZEN TEACHING vs SPOC PREP (Routed to Invisible Work Log!) ---
     function setHatMode(mode) {
       currentHat = mode;
       const zenScreen = document.getElementById('zenTeachingScreen');
@@ -1214,69 +1564,55 @@
         lensWrap.classList.remove('hidden');
         prepBtn.className = 'px-2.5 py-1.5 rounded-lg font-bold transition-all bg-surface text-sage shadow-sm border border-oat flex items-center gap-1.5';
         teachBtn.className = 'px-2.5 py-1.5 rounded-lg font-semibold transition-all text-forestMuted hover:text-forest flex items-center gap-1.5';
-        renderParkedStickiesOnHome();
+        refreshAllInvisibleWorkUI();
       }
     }
 
     function captureZenSticky(e) {
       e.preventDefault();
       const input = document.getElementById('zenStickyInput');
+      const cat = document.getElementById('zenStickyCategory').value || 'WALKUP';
       const val = input.value.trim();
       if (!val) return;
+
       const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      parkedZenNotes.unshift({ id: 'zn_' + Date.now(), text: val, time: timeStr });
+      const newEntry = {
+        id: 'it_' + Date.now(),
+        desc: val,
+        category: cat,
+        room: 'Hallway / Teaching Capture',
+        minutes: 15,
+        status: 'TODO',
+        createdAt: `Today • ${timeStr}`,
+        source: 'Teaching Mode Sticky'
+      };
+      invisibleTasks.unshift(newEntry);
+      saveInvisibleTasksToStorage();
       input.value = '';
       renderZenTray();
-      showToast('🌿 Parked safely in your Prep Tray. Back to your students!');
+      refreshAllInvisibleWorkUI();
+      showToast('🍎 Parked directly into your School Tasks & Invisible Work Log!');
     }
 
     function renderZenTray() {
       const box = document.getElementById('zenTrayPreview');
-      if (parkedZenNotes.length === 0) {
+      const recentStickies = invisibleTasks.filter(t => t.source === 'Teaching Mode Sticky').slice(0, 4);
+      if (recentStickies.length === 0) {
         box.innerHTML = '';
         return;
       }
-      box.innerHTML = parkedZenNotes.map(n => `
-        <div class="flex items-center justify-between bg-surface border border-oat rounded-xl px-3 py-2 text-xs">
-          <span class="text-forest font-medium">📌 ${escapeHtml(n.text)}</span>
-          <span class="font-mono text-[10px] text-forestMuted">${n.time}</span>
-        </div>
-      `).join('');
+      box.innerHTML = recentStickies.map(n => {
+        const meta = TASK_CATEGORIES[n.category] || TASK_CATEGORIES.WALKUP;
+        return `
+          <div class="flex items-center justify-between bg-surface border border-oat rounded-xl px-3 py-2 text-xs">
+            <span class="text-forest font-medium">${meta.icon} ${escapeHtml(n.desc)}</span>
+            <span class="font-mono text-[10px] text-sage font-semibold">Saved to Tasks (${n.createdAt})</span>
+          </div>
+        `;
+      }).join('');
     }
 
-    function renderParkedStickiesOnHome() {
-      const banner = document.getElementById('parkedStickiesBanner');
-      const list = document.getElementById('parkedStickiesList');
-      if (parkedZenNotes.length === 0) {
-        banner.classList.add('hidden');
-        return;
-      }
-      banner.classList.remove('hidden');
-      list.innerHTML = parkedZenNotes.map(n => `
-        <div class="flex items-center justify-between bg-canvas border border-oat rounded-xl px-3 py-2">
-          <span class="text-forest font-medium">📌 ${escapeHtml(n.text)} <span class="font-mono text-[10px] text-forestMuted">(${n.time})</span></span>
-          <button onclick="convertStickyToPreFlight('${n.id}')" class="text-[11px] font-bold text-sage hover:underline">Send to SupportHub Pre-Flight →</button>
-        </div>
-      `).join('');
-    }
-
-    function convertStickyToPreFlight(noteId) {
-      const item = parkedZenNotes.find(n => n.id === noteId);
-      if (!item) return;
-      parkedZenNotes = parkedZenNotes.filter(n => n.id !== noteId);
-      renderParkedStickiesOnHome();
-      switchWorkspace('supporthub');
-      document.getElementById('pfSymptom').value = item.text;
-      updatePreFlightPreview();
-      showToast('📮 Loaded hallway note into SupportHub Pre-Flight!');
-    }
-
-    function clearParkedStickies() {
-      parkedZenNotes = [];
-      renderParkedStickiesOnHome();
-    }
-
-    // --- EXPERIENCE LENS: GUIDED (NEW SPOC) vs PRO (VETERAN) ---
+    // --- EXPERIENCE LENS: GUIDED vs PRO ---
     function setExperienceLens(lens) {
       currentLens = lens;
       const gBtn = document.getElementById('lensGuidedBtn');
@@ -1288,35 +1624,63 @@
         pBtn.className = 'px-2.5 py-1.5 rounded-lg font-semibold transition-all text-forestMuted hover:text-forest flex items-center gap-1';
         document.querySelectorAll('.guided-only').forEach(el => el.classList.remove('hidden'));
         batchPanel.classList.add('hidden');
-        showToast('🌱 Guided Lens: Plain-English context & glossary helpers shown.');
+        showToast('🌱 Guided Lens: Plain-English helpers & acronym glossary active.');
       } else {
         pBtn.className = 'px-2.5 py-1.5 rounded-lg font-bold transition-all bg-forest text-white shadow-sm flex items-center gap-1';
         gBtn.className = 'px-2.5 py-1.5 rounded-lg font-semibold transition-all text-forestMuted hover:text-forest flex items-center gap-1';
         document.querySelectorAll('.guided-only').forEach(el => el.classList.add('hidden'));
         batchPanel.classList.remove('hidden');
-        showToast('⚡ Pro Lens: Compact density & Multi-Serial Batch Stager unlocked.');
+        showToast('⚡ Pro Lens: High-density view & Multi-Serial Batch Stager unlocked.');
       }
       renderRuleOfThree();
     }
 
-    // --- WORKSPACE SWITCHER ---
+    // --- WORKSPACE SWITCHER (5 TABS) ---
     function switchWorkspace(ws) {
-      const ids = ['focus', 'devicehub', 'supporthub', 'copilot'];
+      const ids = ['overview', 'tasks', 'devicehub', 'supporthub', 'copilot'];
       ids.forEach(id => {
         const sec = document.getElementById('ws-' + id);
         const btn = document.getElementById('tab-' + id);
         if (id === ws) {
           sec.classList.remove('hidden');
-          btn.className = 'ws-tab bg-sage text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 shadow-sm';
+          btn.className = 'ws-tab bg-sage text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-2 shadow-sm';
         } else {
           sec.classList.add('hidden');
-          btn.className = 'ws-tab text-forestMuted hover:text-forest hover:bg-oat/50 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all flex items-center gap-2';
+          btn.className = 'ws-tab text-forestMuted hover:text-forest hover:bg-oat/50 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-2';
         }
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // --- WORKSPACE 1: SEASONAL STRIP, RULE OF 3, DEFLECTORS & PRINCIPAL SNAPSHOT ---
+    // --- SEASONAL PLAYBOOK ---
+    function changeSeasonPlaybook(key) {
+      currentSeasonKey = key;
+      renderSeasonalPlaybook();
+    }
+
+    function renderSeasonalPlaybook() {
+      const data = SEASON_PLAYBOOKS[currentSeasonKey] || SEASON_PLAYBOOKS.winter;
+      document.getElementById('seasonIcon').textContent = data.icon;
+      document.getElementById('seasonHeadline').textContent = data.headline;
+
+      const panel = document.getElementById('seasonalStepsPanel');
+      panel.innerHTML = data.steps.map((st, idx) => `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl ${st.done ? 'bg-canvas/80 border-oat' : 'bg-terraSoft/60 border-terraBorder'} border cursor-pointer">
+          <input type="checkbox" ${st.done ? 'checked' : ''} onchange="toggleSeasonStep(${idx}, this.checked)" class="mt-0.5 accent-[#2C6E58] rounded" />
+          <span class="text-forest ${st.done ? 'font-medium' : 'font-semibold'}">${escapeHtml(st.text)}</span>
+        </label>
+      `).join('');
+      updateSeasonalCount();
+    }
+
+    function toggleSeasonStep(idx, isChecked) {
+      const data = SEASON_PLAYBOOKS[currentSeasonKey];
+      if (data && data.steps[idx]) {
+        data.steps[idx].done = isChecked;
+        renderSeasonalPlaybook();
+      }
+    }
+
     function toggleSeasonalCollapse() {
       seasonalOpen = !seasonalOpen;
       const panel = document.getElementById('seasonalStepsPanel');
@@ -1331,11 +1695,309 @@
     }
 
     function updateSeasonalCount() {
-      const boxes = document.querySelectorAll('.seasonal-cb');
-      const checked = Array.from(boxes).filter(b => b.checked).length;
-      document.getElementById('seasonalProgressBadge').textContent = `${checked} of ${boxes.length} Complete`;
+      const data = SEASON_PLAYBOOKS[currentSeasonKey];
+      const done = data.steps.filter(s => s.done).length;
+      document.getElementById('seasonalProgressBadge').textContent = `${done} of ${data.steps.length} Complete`;
     }
 
+    // =====================================================================
+    // NEW: UNQUANTIFIED BUILDING WORK & CUSTOM SCHOOL TASK LOG FUNCTIONS
+    // =====================================================================
+    function computeInvisibleRollup() {
+      const totals = {
+        allCount: invisibleTasks.length,
+        doneCount: 0,
+        openCount: 0,
+        totalMinutes: 0,
+        doneMinutes: 0,
+        byCat: {
+          MAINT: { count: 0, mins: 0 },
+          EMAIL: { count: 0, mins: 0 },
+          WALKUP: { count: 0, mins: 0 },
+          OPS: { count: 0, mins: 0 },
+          INV: { count: 0, mins: 0 }
+        }
+      };
+
+      invisibleTasks.forEach(t => {
+        const m = Math.max(1, Number(t.minutes) || 15);
+        const cat = totals.byCat[t.category] ? t.category : 'MAINT';
+        totals.totalMinutes += m;
+        totals.byCat[cat].count += 1;
+        totals.byCat[cat].mins += m;
+
+        if (t.status === 'DONE') {
+          totals.doneCount += 1;
+          totals.doneMinutes += m;
+        } else {
+          totals.openCount += 1;
+        }
+      });
+
+      return totals;
+    }
+
+    function addInvisibleTaskEntry({ desc, category, room, minutes, status, source }) {
+      const cleanDesc = scrubPiiText(desc.trim()).sanitized;
+      const cleanRoom = scrubPiiText((room || 'Building-Wide').trim()).sanitized;
+      const mins = Math.max(1, parseInt(minutes, 10) || 15);
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const entry = {
+        id: 'it_' + Date.now() + Math.random().toString(36).slice(2, 5),
+        desc: cleanDesc,
+        category: TASK_CATEGORIES[category] ? category : 'MAINT',
+        room: cleanRoom || 'Building-Wide',
+        minutes: mins,
+        status: status || 'DONE',
+        createdAt: `Today • ${timeStr}`,
+        source: source || 'Work Log'
+      };
+
+      invisibleTasks.unshift(entry);
+      saveInvisibleTasksToStorage();
+      refreshAllInvisibleWorkUI();
+      return entry;
+    }
+
+    function quickTemplateLog(desc, category, room, minutes) {
+      addInvisibleTaskEntry({
+        desc,
+        category,
+        room,
+        minutes,
+        status: 'DONE',
+        source: '1-Click Template'
+      });
+      showToast(`📋 Logged "${desc}" (${minutes}m) to Invisible Work!`);
+    }
+
+    function handleHomeQuickTaskSubmit(e) {
+      e.preventDefault();
+      const descEl = document.getElementById('homeTaskDesc');
+      const cat = document.getElementById('homeTaskCat').value;
+      const roomEl = document.getElementById('homeTaskRoom');
+      const mins = document.getElementById('homeTaskMins').value;
+      const status = document.getElementById('homeTaskStatus').value;
+
+      if (!descEl.value.trim()) return;
+      addInvisibleTaskEntry({
+        desc: descEl.value,
+        category: cat,
+        room: roomEl.value || 'School Building',
+        minutes: mins,
+        status: status,
+        source: 'Overview Quick-Log'
+      });
+
+      descEl.value = '';
+      roomEl.value = '';
+      showToast(`📋 Saved (${mins}m) to My School Tasks & Principal Snapshot!`);
+    }
+
+    function selectTimePill(mins) {
+      document.getElementById('fullTaskCustomMins').value = mins;
+      document.querySelectorAll('.time-pill').forEach(btn => {
+        if (Number(btn.dataset.mins) === mins) {
+          btn.className = 'time-pill bg-sage text-white border border-sage text-xs font-mono font-bold px-2.5 py-1 rounded-lg';
+        } else {
+          btn.className = 'time-pill bg-surface border border-oatDark text-forest text-xs font-mono font-semibold px-2.5 py-1 rounded-lg';
+        }
+      });
+    }
+
+    function handleFullTaskSubmit(e) {
+      e.preventDefault();
+      const descEl = document.getElementById('fullTaskDesc');
+      const cat = document.getElementById('fullTaskCat').value;
+      const roomEl = document.getElementById('fullTaskRoom');
+      const status = document.getElementById('fullTaskStatus').value;
+      const mins = document.getElementById('fullTaskCustomMins').value || 15;
+
+      if (!descEl.value.trim()) return;
+      addInvisibleTaskEntry({
+        desc: descEl.value,
+        category: cat,
+        room: roomEl.value || 'School Building',
+        minutes: mins,
+        status: status,
+        source: 'School Work Log'
+      });
+
+      descEl.value = '';
+      roomEl.value = '';
+      showToast(`📋 Added to your School Work Log (${mins}m) & updated Principal Snapshot!`);
+    }
+
+    function toggleInvisibleTaskStatus(taskId) {
+      const item = invisibleTasks.find(t => t.id === taskId);
+      if (!item) return;
+      item.status = item.status === 'DONE' ? 'TODO' : 'DONE';
+      saveInvisibleTasksToStorage();
+      refreshAllInvisibleWorkUI();
+      showToast(item.status === 'DONE' ? '✓ Marked completed & counted in logged hours!' : '⏳ Moved back to Open To-Dos.');
+    }
+
+    function deleteInvisibleTask(taskId) {
+      invisibleTasks = invisibleTasks.filter(t => t.id !== taskId);
+      saveInvisibleTasksToStorage();
+      refreshAllInvisibleWorkUI();
+      showToast('Removed entry from School Work Log.');
+    }
+
+    function convertTaskToSupportHub(taskId) {
+      const item = invisibleTasks.find(t => t.id === taskId);
+      if (!item) return;
+      switchWorkspace('supporthub');
+      document.getElementById('pfCategory').value = 'Classroom AV / Smartboard / Printer';
+      document.getElementById('pfRoom').value = item.room || 'Classroom / Building';
+      document.getElementById('pfSymptom').value = `${item.desc} (Local SPOC triage performed for ${item.minutes}m; escalating for FTS hardware dispatch).`;
+      updatePreFlightPreview();
+      showToast('🎫 Converted local school task into SupportHub Pre-Flight payload!');
+    }
+
+    function resetSampleInvisibleTasks() {
+      invisibleTasks = JSON.parse(JSON.stringify(DEFAULT_INVISIBLE_TASKS));
+      saveInvisibleTasksToStorage();
+      refreshAllInvisibleWorkUI();
+      showToast('↻ Restored sample NYCPS unticketed work entries.');
+    }
+
+    function setTaskStatusFilter(st) {
+      activeTaskStatusFilter = st;
+      document.querySelectorAll('.task-st-pill').forEach(btn => {
+        if (btn.dataset.st === st) {
+          btn.className = 'task-st-pill bg-forest text-white text-xs font-bold px-3 py-1.5 rounded-full transition';
+        } else {
+          btn.className = 'task-st-pill bg-canvas text-forest border border-oatDark text-xs font-semibold px-3 py-1.5 rounded-full transition';
+        }
+      });
+      renderInvisibleTasksList();
+    }
+
+    function refreshAllInvisibleWorkUI() {
+      const rollup = computeInvisibleRollup();
+
+      // Update Nav Pill & Overview KPIs
+      document.getElementById('tasksCountPill').textContent = rollup.allCount;
+      document.getElementById('homeTasksLinkCount').textContent = rollup.allCount;
+      document.getElementById('kpiInvisibleHours').textContent = formatMinutes(rollup.totalMinutes);
+      document.getElementById('kpiInvisibleCount').textContent = `(${rollup.allCount} items)`;
+      document.getElementById('snapshotCardHoursBadge').textContent = `${formatMinutes(rollup.totalMinutes)} unticketed logged`;
+
+      // Update Overview Principal Snapshot Mini Breakdown
+      const miniBox = document.getElementById('homeSnapshotMiniBreakdown');
+      if (miniBox) {
+        miniBox.innerHTML = `
+          <div class="flex items-center justify-between font-bold text-forest pb-1 border-b border-oat">
+            <span>Unticketed School Work & Emails</span>
+            <span class="font-mono text-sage">${rollup.allCount} tasks • ${formatMinutes(rollup.totalMinutes)}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-forestMuted pt-0.5">
+            <div>🔧 Maint & Carts: <strong class="font-mono text-forest">${formatMinutes(rollup.byCat.MAINT.mins)}</strong></div>
+            <div>✉️ Emails/Comms: <strong class="font-mono text-forest">${formatMinutes(rollup.byCat.EMAIL.mins)}</strong></div>
+            <div>🚶 Rescues: <strong class="font-mono text-forest">${formatMinutes(rollup.byCat.WALKUP.mins)}</strong></div>
+            <div>🧪 Ops/Inv: <strong class="font-mono text-forest">${formatMinutes(rollup.byCat.OPS.mins + rollup.byCat.INV.mins)}</strong></div>
+          </div>
+        `;
+      }
+
+      // Update Category Summary Grid inside Tab 2
+      const catGrid = document.getElementById('invisibleCategorySummaryGrid');
+      if (catGrid) {
+        catGrid.innerHTML = Object.values(TASK_CATEGORIES).map(cat => {
+          const stat = rollup.byCat[cat.key] || { count: 0, mins: 0 };
+          return `
+            <div class="p-3.5 rounded-2xl bg-canvas border border-oat space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-forest">${cat.icon} ${escapeHtml(cat.short)}</span>
+                <span class="font-mono text-[11px] text-forestMuted">${stat.count}x</span>
+              </div>
+              <div class="font-mono text-base font-extrabold text-sage">${formatMinutes(stat.mins)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderInvisibleTasksList();
+    }
+
+    function renderInvisibleTasksList() {
+      const container = document.getElementById('invisibleTasksListContainer');
+      if (!container) return;
+
+      const catFilter = document.getElementById('taskCatFilterSelect')?.value || 'ALL';
+      const q = (document.getElementById('taskSearchInput')?.value || '').toLowerCase().trim();
+
+      const filtered = invisibleTasks.filter(t => {
+        if (activeTaskStatusFilter === 'OPEN' && t.status === 'DONE') return false;
+        if (activeTaskStatusFilter === 'DONE' && t.status !== 'DONE') return false;
+        if (catFilter !== 'ALL' && t.category !== catFilter) return false;
+        if (q && !(t.desc.toLowerCase().includes(q) || (t.room || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 rounded-2xl bg-canvas border border-oat text-center space-y-1.5">
+            <div class="text-xl">🌿</div>
+            <div class="text-xs font-bold text-forest">No matching school tasks or unticketed logs</div>
+            <p class="text-[11px] text-forestMuted">Use any 1-Click Quick Template above to log emails, cart checks, or classroom fixes in seconds.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const meta = TASK_CATEGORIES[t.category] || TASK_CATEGORIES.MAINT;
+        const isDone = t.status === 'DONE';
+        const statusBadge = isDone
+          ? `<span class="bg-sageSoft text-sage border border-sageBorder font-bold px-2.5 py-0.5 rounded-full text-[10px]">✓ Logged (${t.minutes}m)</span>`
+          : (t.status === 'INPROG'
+              ? `<span class="bg-amberSoft text-amberCalm border border-amberBorder font-bold px-2.5 py-0.5 rounded-full text-[10px]">🔄 In Progress (${t.minutes}m est)</span>`
+              : `<span class="bg-terraSoft text-terra border border-terraBorder font-bold px-2.5 py-0.5 rounded-full text-[10px]">⏳ To Do (${t.minutes}m est)</span>`);
+
+        return `
+          <div class="p-4 rounded-2xl border ${isDone ? 'bg-surface border-oat' : 'bg-amberSoft/35 border-amberBorder'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-sageBorder transition">
+            <div class="flex items-start gap-3">
+              <button onclick="toggleInvisibleTaskStatus('${t.id}')" title="Toggle Done / To Do" class="mt-0.5 w-6 h-6 rounded-lg border ${isDone ? 'bg-sage border-sage text-white' : 'bg-surface border-oatDark text-transparent hover:border-sage'} flex items-center justify-center text-xs font-bold shrink-0 transition">
+                ✓
+              </button>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-bold border px-2 py-0.5 rounded-full ${meta.badgeClass}">${meta.icon} ${escapeHtml(meta.label)}</span>
+                  ${statusBadge}
+                  <span class="font-mono text-[10px] text-forestMuted">📍 ${escapeHtml(t.room)}</span>
+                  <span class="text-[10px] text-forestMuted">• ${escapeHtml(t.createdAt)}</span>
+                </div>
+                <p class="text-xs sm:text-sm font-bold ${isDone ? 'text-forest' : 'text-forest'}">${escapeHtml(t.desc)}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:justify-end shrink-0 pl-9 sm:pl-0">
+              <button onclick="convertTaskToSupportHub('${t.id}')" class="text-[11px] font-bold text-sage bg-canvas hover:bg-sageSoft border border-oatDark px-2.5 py-1.5 rounded-xl transition" title="Escalate to official FTS/BTO hardware ticket">
+                🎫 Convert to SupportHub
+              </button>
+              <button onclick="deleteInvisibleTask('${t.id}')" class="text-[11px] font-semibold text-forestMuted hover:text-terra px-2 py-1.5 rounded-xl transition" title="Delete entry">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportInvisibleWorkCsv() {
+      const headers = ['DBN,Timestamp,Status,Category,Minutes,RoomOrRequester,WorkDescription,EntrySource'];
+      const rows = invisibleTasks.map(t => {
+        const catName = (TASK_CATEGORIES[t.category] || TASK_CATEGORIES.MAINT).label;
+        return `"14K404","${t.createdAt}","${t.status}","${catName}","${t.minutes}","${(t.room || '').replace(/"/g, '""')}","${t.desc.replace(/"/g, '""')}","${t.source}"`;
+      });
+      downloadCsvFile('14K404_SPOC_Unticketed_School_Work_Log.csv', headers.concat(rows).join('\n'));
+      showToast('📥 Downloaded Unticketed School Work CSV (ready for per-session / admin review)!');
+    }
+
+    // --- RULE OF 3, DEFLECTORS & PRINCIPAL WEEKLY SNAPSHOT (WITH INVISIBLE WORK ROLL-UP!) ---
     function renderRuleOfThree() {
       const container = document.getElementById('ruleOfThreeContainer');
       const visibleThree = focusQueue.slice(0, 3);
@@ -1347,7 +2009,7 @@
             <div class="text-2xl">🍵</div>
             <h4 class="text-base font-extrabold text-forest">Calm Inbox Zero — Your Top Priorities Are Clear</h4>
             <p class="text-xs text-forestMuted max-w-md mx-auto">
-              Nothing urgent needs your attention across Device Hub, AMP, Intune, or SupportHub right now. Enjoy the rest of your prep period.
+              Nothing urgent needs your attention across Device Hub, AMP, Intune, SupportHub, or your School Task queue right now.
             </p>
           </div>
         `;
@@ -1377,7 +2039,7 @@
     function completeFocusItem(id) {
       focusQueue = focusQueue.filter(i => i.id !== id);
       renderRuleOfThree();
-      showToast('✨ Task completed — next calm priority surfaced.');
+      showToast('✨ Priority completed — next calm item surfaced.');
     }
 
     function resetFocusStack() {
@@ -1388,25 +2050,42 @@
 
     function copyDeflector(type) {
       const templates = {
-        staffPwd: `Hi! While I'm in class, you can reset your @schools.nyc.gov password or MFA in 60 seconds without waiting on me: visit https://selfservice.schools.nyc or message the "Eureka" app directly inside Microsoft Teams and click "Password Reset." Let me know if it gives an error code!`,
+        staffPwd: `Hi! While I'm teaching, you can reset your @schools.nyc.gov password or MFA in 60 seconds without waiting on me: visit https://selfservice.schools.nyc or message the "Eureka" app directly inside Microsoft Teams and click "Password Reset." Let me know if it gives an error code!`,
         studentLogin: `Hi! Classroom teachers can view or reset @nycstudents.net passwords directly inside TeachHub -> "Student Account Management" (or have students use Student Self-Service). That gets them signed into Chromebooks/Device Hub right away!`,
         brokenScreen: `Thanks for flagging! Please have the student bring the device to Room 208 Pickup Shelf during Period 4 or 7. We'll verify their signed Student Device Loan Agreement in Device Hub, issue a temporary loaner, and route the unit under AppleCare+ / 3-Yr OEM warranty.`
       };
       copyTextToClipboard(templates[type]);
-      showToast('📋 Polite hallway reply copied to clipboard!');
+      showToast('📋 Polite self-service reply copied to clipboard!');
     }
 
     function openPrincipalModal() {
       const unassigned = dhStats.enrolled - dhStats.assigned;
       const pct = ((dhStats.assigned / dhStats.enrolled) * 100).toFixed(1);
-      const summaryText = `WEEKLY TECHNOLOGY & REMOTE-READINESS BRIEF — DBN 14K404\nWeek Ending: Friday, Dec 4, 2026\n\n• Winter Pivot-to-Remote Readiness (Device Hub): ${dhStats.assigned}/${dhStats.enrolled} students (${pct}%) assigned 1:1 devices; ${unassigned} new transfers queued for staging.\n• Custodial & MDM Hygiene (AMP + Intune): 99.1% physical custody verified across 542 assets; STH LTE & Central AT IEP devices 100% protected.\n• SupportHub & Facility Dispatch: 5 tickets resolved this week; 1 classroom AV ticket >5 business days escalated to BTO Brooklyn.\n• Instructional Impact: ~4.5 hours of classroom teaching & student instructional time protected via automated pre-flight & self-service triage.`;
+      const rollup = computeInvisibleRollup();
+      const recentExamples = invisibleTasks.slice(0, 3).map(t => `  - [${(TASK_CATEGORIES[t.category] || TASK_CATEGORIES.MAINT).short}] ${t.desc} (${t.minutes}m)`).join('\n');
+
+      const emailText = `Subject: Weekly School Technology & SPOC Operations Snapshot — DBN 14K404\n\nHi Principal,\n\nHere is our weekly technology readiness and building support summary for P.S./M.S. 404 (14K404):\n\n1. UNTICKETED IN-BUILDING SUPPORT & EMAILS HANDLED ("INVISIBLE WORK" LOG)\n• Total Unticketed School Tasks & Staff Requests: ${rollup.allCount} items (${formatMinutes(rollup.totalMinutes)} of direct in-school tech labor)\n  - In-School Maintenance & Carts: ${rollup.byCat.MAINT.count} items (${formatMinutes(rollup.byCat.MAINT.mins)})\n  - Staff/Family Emails & Comms: ${rollup.byCat.EMAIL.count} items (${formatMinutes(rollup.byCat.EMAIL.mins)})\n  - Hallway Walk-Ups & Classroom Rescues: ${rollup.byCat.WALKUP.count} items (${formatMinutes(rollup.byCat.WALKUP.mins)})\n  - School Ops, Testing Prep & Local Inventory: ${rollup.byCat.OPS.count + rollup.byCat.INV.count} items (${formatMinutes(rollup.byCat.OPS.mins + rollup.byCat.INV.mins)})\n${recentExamples ? '• Recent Highlights:\n' + recentExamples : ''}\n\n2. DEVICE HUB 1:1 STUDENT READINESS & AMP / INTUNE CUSTODY\n• Pivot-to-Remote Student Assignment (devices.schools.nyc): ${dhStats.assigned}/${dhStats.enrolled} students assigned (${pct}%); ${unassigned} recent transfers staged.\n• Building Custodial Hygiene (AMP + Intune): 99.1% verified across 542 assets; STH-LTE & Central AT IEP devices 100% protected.\n\n3. SUPPORTHUB & BTO DISPATCH\n• ${supportTickets.length} active DIIT SupportHub tickets tracked; 1 ticket >5 business days escalated to BTO Brooklyn (INC4092811).\n\nBest,\nSPOC — DBN 14K404`;
 
       openSanctuaryModal(
-        'Principal Advocacy Brief',
-        '14K404 Principal Friday Snapshot',
-        `<p class="text-xs text-forestMuted">Share this concise, data-backed summary with your Principal or AP to keep SPOC work visible and support conversations around dedicated tech prep periods or per-session hours:</p>
-         <pre id="principalBriefPre" class="font-mono text-[11px] bg-canvas border border-oatDark rounded-2xl p-4 whitespace-pre-wrap text-forest">${escapeHtml(summaryText)}</pre>`,
-        `<button onclick="copyPrincipalBrief()" class="bg-sage hover:bg-sageHover text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm">📋 Copy Executive Summary for Principal</button>`
+        'Quantifying Both Ticketed & Unticketed SPOC Labor',
+        '1-Click Principal Weekly Snapshot (DBN 14K404)',
+        `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+           <div class="p-3 rounded-2xl bg-amberSoft/70 border border-amberBorder">
+             <div class="text-[10px] font-extrabold uppercase text-amberCalm">Unticketed School Work</div>
+             <div class="font-mono text-base font-extrabold text-forest mt-0.5">${rollup.allCount} tasks • ${formatMinutes(rollup.totalMinutes)}</div>
+           </div>
+           <div class="p-3 rounded-2xl bg-sageSoft/70 border border-sageBorder">
+             <div class="text-[10px] font-extrabold uppercase text-sage">Device Hub 1:1 Ready</div>
+             <div class="font-mono text-base font-extrabold text-forest mt-0.5">${dhStats.assigned}/${dhStats.enrolled} (${pct}%)</div>
+           </div>
+           <div class="p-3 rounded-2xl bg-canvas border border-oatDark">
+             <div class="text-[10px] font-extrabold uppercase text-forestMuted">SupportHub & BTO</div>
+             <div class="font-mono text-base font-extrabold text-forest mt-0.5">${supportTickets.length} Active • 1 BTO</div>
+           </div>
+         </div>
+         <p class="text-xs text-forestMuted">Ready-to-send email combining your unticketed school maintenance, emails, and classroom rescues alongside official DIIT portal metrics:</p>
+         <pre id="principalBriefPre" class="font-mono text-[11px] bg-canvas border border-oatDark rounded-2xl p-4 whitespace-pre-wrap text-forest max-h-72 overflow-y-auto">${escapeHtml(emailText)}</pre>`,
+        `<button onclick="copyPrincipalBrief()" class="bg-sage hover:bg-sageHover text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm">📋 Copy Principal Update Email</button>`
       );
     }
 
@@ -1414,11 +2093,11 @@
       const pre = document.getElementById('principalBriefPre');
       if (pre) {
         copyTextToClipboard(pre.innerText);
-        showToast('📋 Principal Executive Summary copied!');
+        showToast('📋 Principal Update Email copied to clipboard!');
       }
     }
 
-    // --- WORKSPACE 2: DEVICE HUB & 3-WAY SYNC ---
+    // --- WORKSPACE 3: DEVICE HUB & 3-WAY SYNC ---
     function filterDeviceTableFromHome(filterKey) {
       switchWorkspace('devicehub');
       setDhFilter(filterKey);
@@ -1452,7 +2131,6 @@
       });
 
       tbody.innerHTML = filtered.map(r => {
-        // Device Hub Status Pill
         let dhBadge = '';
         if (r.dhStatus === 'UNASSIGNED') {
           dhBadge = `<span class="inline-block bg-terraSoft text-terra border border-terraBorder font-bold px-2.5 py-0.5 rounded-full text-[10px]">Needs Device Hub Assignment</span>`;
@@ -1462,24 +2140,22 @@
           dhBadge = `<span class="inline-block bg-sageSoft text-sage border border-sageBorder font-bold px-2.5 py-0.5 rounded-full text-[10px]">Assigned + Loan Signed ✓</span>`;
         }
 
-        // Protected Equity Guardrail Badges
         let guardrailHtml = `<span class="text-[11px] text-forestMuted">Standard General Pool</span>`;
         if (r.protectedType === 'STH') {
-          guardrailHtml = `<span class="inline-flex items-center gap-1 bg-lavSoft text-lav border border-lavBorder font-bold px-2.5 py-1 rounded-full text-[10px]">🔒 STH-LTE (Temporary Housing)</span>`;
+          guardrailHtml = `<span class="inline-flex items-center gap-1 bg-lavSoft text-lav border border-lavBorder font-bold px-2.5 py-1 rounded-full text-[10px]">🔒 STH-LTE (Locked)</span>`;
         } else if (r.protectedType === 'CAT') {
-          guardrailHtml = `<span class="inline-flex items-center gap-1 bg-lavSoft text-lav border border-lavBorder font-bold px-2.5 py-1 rounded-full text-[10px]">♿ Central AT (IEP Mandate)</span>`;
+          guardrailHtml = `<span class="inline-flex items-center gap-1 bg-lavSoft text-lav border border-lavBorder font-bold px-2.5 py-1 rounded-full text-[10px]">♿ Central AT (Locked)</span>`;
         }
 
-        // Calm Action Button
         let actionBtn = '';
         if (r.protectedType) {
-          actionBtn = `<button onclick="attemptProtectedReassign('${r.id}')" class="bg-lavSoft hover:bg-lavBorder/50 text-lav border border-lavBorder font-bold px-3 py-1.5 rounded-xl text-[11px] transition">Reassign Check</button>`;
+          actionBtn = `<button onclick="attemptProtectedReassign('${r.id}')" class="bg-lavSoft hover:bg-lavBorder/50 text-lav border border-lavBorder font-bold px-3 py-1.5 rounded-xl text-[11px] transition">🔒 Guardrail Info</button>`;
         } else if (r.dhStatus === 'UNASSIGNED') {
           actionBtn = `<button onclick="quickAssignRow('${r.id}')" class="bg-sage hover:bg-sageHover text-white font-bold px-3 py-1.5 rounded-xl text-[11px] transition">Assign 1:1</button>`;
         } else if (!r.loanSigned) {
           actionBtn = `<button onclick="markLoanFormReceived('${r.id}')" class="bg-surface hover:bg-sageSoft text-sage border border-sageBorder font-bold px-3 py-1.5 rounded-xl text-[11px] transition">Log Loan Form</button>`;
         } else if (r.drift) {
-          actionBtn = `<button onclick="stageDriftReconcile('${r.id}')" class="bg-terraSoft hover:bg-terraBorder/50 text-terra border border-terraBorder font-bold px-3 py-1.5 rounded-xl text-[11px] transition">Stage CSV Fix</button>`;
+          actionBtn = `<button onclick="stageDriftReconcile('${r.id}')" class="bg-terraSoft hover:bg-terraBorder/50 text-terra border border-terraBorder font-bold px-3 py-1.5 rounded-xl text-[11px] transition">Stage CSV Sync</button>`;
         } else {
           actionBtn = `<span class="text-[11px] text-sage font-semibold">3-Way Synced ✓</span>`;
         }
@@ -1514,14 +2190,15 @@
       document.getElementById('dhLoanMissingStat').textContent = dhStats.loanMissing;
       document.getElementById('dhProgressBar').style.width = `${pct}%`;
       document.getElementById('dhGapPill').textContent = unassigned;
-      document.getElementById('harmonyDhPct').textContent = `${pct}%`;
+      document.getElementById('kpiDhPct').textContent = `${pct}%`;
+      document.getElementById('kpiDhCount').textContent = `${unassigned} unassigned`;
     }
 
     function stageNewStudentAssignment(e) {
       e.preventDefault();
       const serial = document.getElementById('stageSerialInput').value.trim().toUpperCase();
       const model = document.getElementById('stageModelInput').value;
-      const ref = document.getElementById('stageStudentRefInput').value.trim();
+      const ref = scrubPiiText(document.getElementById('stageStudentRefInput').value.trim()).sanitized;
       const loanSigned = document.getElementById('stageLoanSigned').checked;
       if (!serial || !ref) return;
 
@@ -1532,7 +2209,6 @@
         model: model,
         ampLoc: 'Staged 1:1 Student Issue',
         dhStatus: loanSigned ? 'ASSIGNED' : 'LOAN_MISSING',
-        dhLabel: loanSigned ? 'Assigned + Loan Signed' : 'Assigned • Loan Form Pending',
         studentRef: ref,
         loanSigned: loanSigned,
         intuneCheck: 'Staged for Device Hub upload ✓',
@@ -1546,7 +2222,7 @@
       document.getElementById('stageSerialInput').value = '';
       document.getElementById('stageStudentRefInput').value = '';
       renderDeviceHubTable();
-      showToast(`🎒 Staged ${serial} → ${ref} in Device Hub queue!`);
+      showToast(`💻 Staged ${serial} → ${ref} in Device Hub queue!`);
     }
 
     function fillSampleBatch() {
@@ -1561,7 +2237,7 @@
       lines.forEach(line => {
         const parts = line.split(',');
         const ser = (parts[0] || '').trim().toUpperCase();
-        const ref = (parts[1] || 'HR-General • Staged').trim();
+        const ref = scrubPiiText((parts[1] || 'HR-General • Staged').trim()).sanitized;
         if (ser) {
           deviceRows.unshift({
             id: 'rb_' + Date.now() + added,
@@ -1570,7 +2246,6 @@
             model: 'Chromebook 3110 (3-Yr Warranty)',
             ampLoc: 'Batch Staged 1:1',
             dhStatus: 'ASSIGNED',
-            dhLabel: 'Assigned + Loan Signed',
             studentRef: ref,
             loanSigned: true,
             intuneCheck: 'Batch staged ✓',
@@ -1611,9 +2286,9 @@
       const row = deviceRows.find(r => r.id === rowId);
       if (!row) return;
       row.drift = false;
-      row.intuneCheck = 'Staged for Device Hub CSV reconciliation ✓';
+      row.intuneCheck = 'Staged for Official AMP/Device Hub CSV ✓';
       renderDeviceHubTable();
-      showToast(`🔄 Staged 5-day drift reconciliation for ${row.serial} (ready for CSV export).`);
+      showToast(`🔄 Staged 5-day confidence sync for ${row.serial} (ready for CSV export).`);
     }
 
     function attemptProtectedReassign(rowId) {
@@ -1622,11 +2297,11 @@
       const isSth = row.protectedType === 'STH';
       openSanctuaryModal(
         'Protected Equity Asset Guardrail',
-        isSth ? '🔒 STH-LTE Device Reassignment Blocked' : '♿ Central AT IEP Device Reassignment Blocked',
+        isSth ? '🔒 STH-LTE Device Reassignment Locked' : '♿ Central AT IEP Device Reassignment Locked',
         isSth
           ? `<div class="p-4 rounded-2xl bg-lavSoft border border-lavBorder text-forest space-y-2">
                <p class="font-bold text-lav">Serial <span class="font-mono">${escapeHtml(row.serial)}</span> is designated for Students in Temporary Housing (STH).</p>
-               <p class="text-xs leading-relaxed">Per NYCPS DIIT equity policy, cellular-enabled STH devices cannot be absorbed into general classroom testing carts or standard loaner pools. If this student transferred schools, coordinate with your STH Liaison / Parent Coordinator before changing custody.</p>
+               <p class="text-xs leading-relaxed">Per NYCPS DIIT equity policy, cellular-enabled STH devices cannot be absorbed into general classroom testing carts or standard loaner pools. Coordinate with your STH Liaison before changing custody.</p>
              </div>`
           : `<div class="p-4 rounded-2xl bg-lavSoft border border-lavBorder text-forest space-y-2">
                <p class="font-bold text-lav">Serial <span class="font-mono">${escapeHtml(row.serial)}</span> is an IEP-mandated Central Assistive Technology (AT) kit.</p>
@@ -1645,8 +2320,8 @@
     function exportAmpCsv() {
       const headers = ['DBN,AssetTag,SerialNumber,HardwareModel,AMP_Custodial_Location,ProtectedCohort'];
       const rows = deviceRows.map(r => `"14K404","${r.asset}","${r.serial}","${r.model}","${r.ampLoc}","${r.protectedType || 'STANDARD'}"`);
-      downloadCsvFile('14K404_AMP_Custodial_Audit.csv', headers.concat(rows).join('\n'));
-      showToast('📥 Downloaded AMP Custodial Inventory CSV!');
+      downloadCsvFile('14K404_Official_AMP_Bulk_Reconcile.csv', headers.concat(rows).join('\n'));
+      showToast('📥 Downloaded Official AMP Bulk CSV!');
     }
 
     function downloadCsvFile(filename, content) {
@@ -1659,7 +2334,7 @@
       URL.revokeObjectURL(url);
     }
 
-    // --- WORKSPACE 3: SUPPORTHUB PRE-FLIGHT & 5-DAY SLA TRACKER ---
+    // --- WORKSPACE 4: SUPPORTHUB PRE-FLIGHT & 5-DAY SLA TRACKER ---
     function updatePreFlightPreview() {
       const cat = document.getElementById('pfCategory').value;
       const serial = document.getElementById('pfSerial').value.trim();
@@ -1675,6 +2350,7 @@
       const routingMap = {
         'AppleCare+ iPad Repair': 'Authorized AppleCare+ RMA Box Dispatch',
         'Chromebook 3-Yr Warranty': 'OEM 3-Yr Chromebook Warranty / FTS',
+        'Classroom AV / Smartboard / Printer': 'FTS On-Site Hardware / Vendor Dispatch',
         'Central AT CattechSupport': 'Priority IEP Queue (CattechSupport@schools.nyc.gov)',
         'Network / Wi-Fi CBT Readiness': 'SPOC NOC Checked → DIIT Network Engineering',
         'Lost / Stolen NYPD Report': 'AMP Lost/Stolen Flag + NYPD Complaint Verification'
@@ -1721,6 +2397,7 @@ Symptom & Triage Notes: ${symptom}`;
     function renderSupportTickets() {
       const container = document.getElementById('shTicketsList');
       document.getElementById('shOpenPill').textContent = supportTickets.length;
+      document.getElementById('kpiShCount').textContent = `${supportTickets.length} Open`;
 
       container.innerHTML = supportTickets.map(t => `
         <div class="p-3.5 rounded-2xl border ${t.overSla ? 'bg-terraSoft/65 border-terraBorder' : 'bg-canvas/85 border-oat'} space-y-2">
@@ -1748,7 +2425,7 @@ Symptom & Triage Notes: ${symptom}`;
       const backup = document.getElementById('profBackup').value;
       const hours = document.getElementById('profHours').value;
 
-      const note = `Subject: [SLA Escalation >5 Days] DBN 14K404 — ${tk.id} (${tk.title})\n\nHello BTO Brooklyn Team,\n\nRequesting SLA escalation support for SupportHub ticket ${tk.id}, currently open ${tk.daysOpen} business days (${tk.status}).\n\n• School: 14K404 (Brooklyn Collaborative)\n• Instructional Impact: Active classroom smartboard offline in Room 306.\n• Primary Contact: ${primary}\n• Backup Contact: ${backup}\n• Room Access Windows: ${hours}\n\nThank you for helping us get Room 306 back online!`;
+      const note = `Subject: [SLA Escalation >5 Days] DBN 14K404 — ${tk.id} (${tk.title})\n\nHello BTO Brooklyn Team,\n\nRequesting SLA escalation support for SupportHub ticket ${tk.id}, currently open ${tk.daysOpen} business days (${tk.status}).\n\n• School: DBN 14K404 (P.S./M.S. 404)\n• Instructional Impact: Active classroom smartboard offline in Room 306.\n• Primary Contact: ${primary}\n• Backup Contact: ${backup}\n• Room Access Windows: ${hours}\n\nThank you for helping us get Room 306 back online!`;
 
       openSanctuaryModal(
         '5-Business-Day SLA Escalation',
@@ -1767,18 +2444,18 @@ Symptom & Triage Notes: ${symptom}`;
       }
     }
 
-    // --- WORKSPACE 4: LIVE NY ED LAW 2-D PII SCRUBBER + GEMINI API ---
+    // --- WORKSPACE 5: LIVE NY ED LAW 2-D PII SCRUBBER + GEMINI API ---
     function scrubPiiText(rawText) {
       let count = 0;
-      let text = rawText;
+      let text = String(rawText || '');
 
-      // 1. 9-digit OSIS numbers (\b\d{9}\b)
+      // 1. 9-digit OSIS numbers
       text = text.replace(/\b\d{9}\b/g, () => { count++; return '[OSIS_REDACTED]'; });
 
       // 2. @nycstudents.net emails
       text = text.replace(/[a-zA-Z0-9._%+-]+@nycstudents\.net\b/gi, () => { count++; return '[STUDENT_EMAIL_REDACTED]'; });
 
-      // 3. Phone numbers (e.g., 718-555-0192 or (347) 555-0144, preserving official DIIT 718-935-5100 helpline!)
+      // 3. Phone numbers (preserve official DIIT 718-935-5100 helpline)
       text = text.replace(/(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g, (match) => {
         if (match.replace(/\D/g, '').endsWith('7189355100')) return match;
         count++;
@@ -1817,10 +2494,13 @@ Symptom & Triage Notes: ${symptom}`;
     function loadCopilotPreset(key) {
       switchWorkspace('copilot');
       const input = document.getElementById('rawCopilotInput');
+      const openCustomTasks = invisibleTasks.filter(t => t.status !== 'DONE').map(t => `${t.desc} (${t.minutes}m)`).join('; ') || 'Check Rm 112 printer & auditorium AV (35m)';
+      const rollup = computeInvisibleRollup();
+
       const presets = {
-        scrubEmail: `Please convert this frantic teacher email into a clean SupportHub Pre-Flight ticket and Device Hub checklist:\n"Hi!! Sorry to bug you during 2nd period! Student: Jayden Rivera (OSIS 219485732, email jrivera22@nycstudents.net, mom cell 347-555-0189) dropped his iPad 9th Gen (Serial DMP98310KL) in Room 204 and the screen glass shattered. Can we swap it under AppleCare+ so he is ready if we pivot to remote?"`,
-        winterNotice: `Draft a warm, reassuring, concise family notice in BOTH English and Spanish from Brooklyn Collaborative (14K404) reminding families to sign the NYCPS Student Device Loan Agreement for winter severe-weather Pivot-to-Remote readiness, keep their DOE charger safe at home, and call the NYCPS Help Desk at 718-935-5100 (Option 5) for free family tech support.`,
-        triage35: `I have a 35-minute SPOC prep period right now at 14K404. My live state: 14 newly enrolled students need 1:1 assignment in Device Hub (devices.schools.nyc), 9 signed Loan Agreements are pending, 1 Smartboard ticket (INC4092811) is at 7 business days (>5d SLA), and 6 Cart 2B Chromebooks show 5+ day Intune sign-in drift. Give me a calm, minute-by-minute 35-minute game plan.`,
+        scrubEmail: `Please triage this frantic teacher email into (A) what needs a SupportHub Pre-Flight ticket + Device Hub swap, and (B) what I should log as quick unticketed work in my School Tasks & Invisible Work tracker:\n"Hi!! Sorry to bug you during 2nd period! Student: Jayden Rivera (OSIS 219485732, email jrivera22@nycstudents.net, mom cell 347-555-0189) dropped his iPad 9th Gen (Serial DMP98310KL) in Room 204 and the glass cracked. Also our Room 204 Smartboard HDMI cable came unplugged again!"`,
+        winterNotice: `Draft a warm, reassuring, concise family notice in BOTH English and Spanish from P.S./M.S. 404 (DBN 14K404) reminding families to sign the NYCPS Student Device Loan Agreement for winter severe-weather Pivot-to-Remote readiness, keep their DOE charger safe at home, and call the NYCPS Help Desk at 718-935-5100 (Option 5) for free family tech support.`,
+        triage35: `I have a 35-minute SPOC prep period right now at DBN 14K404. Here is my live plate across both ticketed portals AND unticketed building work:\n- Open Custom School Tasks: ${openCustomTasks}\n- Already logged ${formatMinutes(rollup.totalMinutes)} of unticketed emails/maintenance this week\n- Device Hub (devices.schools.nyc): 14 newly enrolled students need 1:1 assignment & 9 Loan Agreements pending\n- SupportHub: INC4092811 (Rm 306 Smartboard) is at 7 business days (>5d SLA)\nGive me a calm, realistic minute-by-minute 35-minute game plan that protects my sanity.`,
         lostStolen: `A staff member just reported that a school Chromebook assigned to a classroom cart is missing and might have been stolen over the weekend. Walk me calmly step-by-step through what to do in Intune/Google Admin, when an NYPD report is required, how to update AMP, and how to handle Device Hub.`
       };
       input.value = presets[key] || '';
@@ -1828,9 +2508,9 @@ Symptom & Triage Notes: ${symptom}`;
       submitSanitizedCopilot();
     }
 
-    const SANCTUARY_SYSTEM_INSTRUCTION = `You are the calm, empathetic NYC Public Schools (NYCPS) "SPOC Sanctuary" Copilot supporting School Points of Contact (SPOCs) at school 14K404 (BTO Brooklyn).
-Always honor exact NYCPS DIIT workflows:
-- Distinguish clearly between AMP (building custodial & room inventory), Device Hub at devices.schools.nyc (1:1 specific student assignment + Student Device Loan Agreements for severe-weather Pivot-to-Remote readiness), Microsoft Intune / Google Admin (MDM telemetry, OS compliance, Remote Lock), and SupportHub / Eureka (warranty checks, AppleCare+ / 3-yr Chromebook RMA, FTS dispatch, 5-business-day BTO escalation).
+    const SANCTUARY_SYSTEM_INSTRUCTION = `You are the calm, empathetic NYC Public Schools (NYCPS) "SPOC Sanctuary" Copilot supporting School Points of Contact (SPOCs) at DBN 14K404 (BTO Brooklyn).
+Always honor exact NYCPS DIIT workflows AND recognize SPOCs' unticketed in-building labor:
+- Distinguish clearly between AMP (building custodial & room inventory), Device Hub at devices.schools.nyc (1:1 specific student assignment + Student Device Loan Agreements for severe-weather Pivot-to-Remote readiness), Microsoft Intune / Google Admin (MDM telemetry, OS compliance, Remote Lock), SupportHub / Eureka (warranty checks, AppleCare+ / 3-yr Chromebook RMA, FTS dispatch, 5-business-day BTO escalation), and the SPOC's "Invisible Work Log" (unticketed local maintenance, teacher emails, cart checks, and classroom rescues that roll into the Principal Weekly Snapshot).
 - Protect equity cohorts: STH-LTE (Students in Temporary Housing) and Central AT (IEP CattechSupport@schools.nyc.gov) devices are never merged into general carts.
 - Keep answers soothing, concise, structured with clean numbered steps or copy-ready blocks, and free of overwhelming jargon.`;
 
@@ -1857,7 +2537,7 @@ Always honor exact NYCPS DIIT workflows:
           throw new Error('No candidate text');
         } catch (e) {
           if (i === backoffs.length) {
-            return `🌿 Calm Offline Fallback Guidance (Live Gemini temporarily unreachable):\n\n1. SupportHub & Eureka: Verify AppleCare+ / 3-Yr Chromebook warranty using only the hardware Serial Number (never include redacted student PII in SupportHub tickets).\n2. Device Hub (devices.schools.nyc): Unassign damaged hardware and assign the replacement 1:1 serial to the student's record; confirm signed Student Device Loan Agreement.\n3. AMP Custodial Status: Update damaged unit to "In Repair" (or "Stolen" with NYPD Complaint # if applicable) and place on your designated FTS pickup shelf.\n4. Family Helpline: Families needing home connectivity or login support can call 718-935-5100 (Option 5).`;
+            return `🌿 Calm Offline Fallback Guidance (Live Gemini temporarily unreachable):\n\n1. Unticketed School Work Log: Log quick local fixes (like re-seating the Room 204 HDMI cable or answering staff emails) in your Invisible Hat Tracker (10–15m) so it rolls into Friday's Principal Snapshot.\n2. SupportHub & Eureka: For hardware damage (Serial DMP98310KL), verify AppleCare+ / 3-Yr OEM warranty via Eureka using only the hardware serial—never paste student PII.\n3. Device Hub (devices.schools.nyc) & AMP: Issue a spare loaner in Device Hub, confirm the signed Loan Agreement, and mark the damaged unit "In Repair" on your Room 208 FTS shelf.\n4. Family Support Line: Share 718-935-5100 (Option 5) for family home connectivity questions.`;
           }
           await new Promise(r => setTimeout(r, backoffs[i]));
         }
@@ -1993,7 +2673,7 @@ Always honor exact NYCPS DIIT workflows:
             <li class="p-3 rounded-xl bg-canvas border border-oat">1. Power on testing carts 48 hours ahead so Intune/Google Admin pushes Nextera Secure Browser silently.</li>
             <li class="p-3 rounded-xl bg-canvas border border-oat">2. Check SPOC NOC Wireless Access Point (WAP) health in all testing rooms.</li>
             <li class="p-3 rounded-xl bg-canvas border border-oat">3. Stage 10% charged loaner buffer in Device Hub & verify IEP accommodations on Central AT devices.</li>
-            <li class="p-3 rounded-xl bg-canvas border border-oat">4. Confirm building FTS schedule & keep DIIT CBT hotline + 6-digit PIN handy.</li>
+            <li class="p-3 rounded-xl bg-canvas border border-oat">4. Log your cart prep & room checks in <strong>My School Tasks & Invisible Work</strong> so admin sees CBT setup hours.</li>
           </ul>`
         },
         noc: {
@@ -2003,7 +2683,7 @@ Always honor exact NYCPS DIIT workflows:
             <div class="font-bold text-sage">✓ Core MDF Switch & Fiber Uplink: 100% Online</div>
             <div>• Floor 1–2 Classroom WAPs: <span class="font-mono font-bold">14 / 14 Online</span></div>
             <div>• Floor 3–4 Classroom WAPs: <span class="font-mono font-bold">14 / 14 Online</span></div>
-            <p class="text-[11px] text-forestMuted pt-1">Tip: Since all 28 WAPs are healthy, isolated Wi-Fi drops in a single laptop can be fixed via network profile refresh rather than a building outage ticket.</p>
+            <p class="text-[11px] text-forestMuted pt-1">Tip: Since all 28 WAPs are healthy, isolated Wi-Fi drops on a single laptop can be fixed via local network profile refresh and logged as a 10m Classroom Rescue.</p>
           </div>`
         }
       };
@@ -2064,7 +2744,9 @@ Always honor exact NYCPS DIIT workflows:
 
     // --- BOOTSTRAP ---
     window.onload = function () {
+      renderSeasonalPlaybook();
       renderRuleOfThree();
+      refreshAllInvisibleWorkUI();
       renderDeviceHubTable();
       updatePreFlightPreview();
       renderSupportTickets();
