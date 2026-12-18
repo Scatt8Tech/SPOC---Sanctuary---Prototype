@@ -862,6 +862,14 @@
           <div id="oasisTierPolicyBanner" class="text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-sageSoft text-sage border border-sageBorder">
             ✨ Active Lens: Proposed Scoped SPOC / Data Specialist Role — Minimizes Ed Law 2-d exposure while eliminating AP/Secretary bottlenecks for non-rostered students.
           </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] text-forestMuted">
+              💡 Designed so SPOCs see parent contact, prior school DBN, and full DOE Grades anecdotal history in one screen when a parent comes in to meet.
+            </span>
+            <button type="button" onclick="copyScopedRoleProposal()" class="text-xs font-bold bg-surface hover:bg-sageSoft text-sage border border-sageBorder px-3 py-1.5 rounded-xl transition">
+              📋 Copy DIIT Role Spec (Scoped SPOC / Data Specialist Tier)
+            </button>
+          </div>
         </div>
 
         <!-- Student & Barcode Search Bar (Mock Safe Records) -->
@@ -2288,21 +2296,105 @@ Prior Tech Anecdotals on File: ${item.anecdotalCount}
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-oat">
-              <button type="button" onclick="pingPriorSchoolSpoc('${s.id}')" class="text-xs font-bold bg-canvas hover:bg-amberSoft text-forest border border-oatDark px-3 py-2 rounded-xl transition">
-                🏫 Ping Prior School SPOC
-              </button>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="pingPriorSchoolSpoc('${s.id}')" class="text-xs font-bold bg-canvas hover:bg-amberSoft text-forest border border-oatDark px-3 py-2 rounded-xl transition">
+                  🏫 Ping Prior DBN
+                </button>
+                <button type="button" onclick="openParentMeetingHistoryModal('${s.id}')" class="text-xs font-bold bg-lavSoft/70 hover:bg-lavSoft text-lav border border-lavBorder px-3 py-2 rounded-xl transition">
+                  📂 History (${s.anecdotals}) &amp; Parent Meet
+                </button>
+              </div>
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="sendBarcodeToCascade('${s.barcode}')" class="text-xs font-bold bg-canvas hover:bg-oat text-forest border border-oatDark px-3 py-2 rounded-xl transition">
                   ⚡ 1-Scan Cascade
                 </button>
                 <button type="button" onclick="logCombinedOasisAnecdotal('${s.id}')" class="text-xs font-bold bg-sage hover:bg-sageHover text-white px-3 py-2 rounded-xl transition">
-                  + Log Tech Anecdotal
+                  + Log Anecdotal
                 </button>
               </div>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function copyScopedRoleProposal() {
+      const spec = `Proposed NYCPS OASIS Permission Tier: "Scoped SPOC / Data Specialist Role"
+Problem Solved: With Student Profile sunsetting, standard Teacher OASIS permissions block non-rostered students, forcing schools either to bottleneck device/parent follow-ups through an AP/Secretary or over-assign Full School Admin access.
+
+Recommended Read-Only Scope (Schoolwide DBN):
+1. Current Student Schedule Locator (Period & Room right now)
+2. Parent / Guardian Phone Number, Email & Preferred Language
+3. Enrolling / Prior School DBN (for inter-school AMP & Device Hub transfer recovery)
+4. DOE Grades Tech/Device Anecdotal Count & Combined Tech Anecdotal Logger
+
+Remains Locked (NY Ed Law 2-d Data Minimization):
+- Clinical IEP / 504 narratives, disciplinary records, transcript/grade modification, and OORS final administrative sign-off.`;
+      copyTextToClipboard(spec);
+      showToast('📋 Copied DIIT Scoped SPOC / Data Specialist OASIS Role proposal!');
+    }
+
+    function openParentMeetingHistoryModal(stuId) {
+      const s = oasisStudents.find(x => x.id === stuId);
+      if (!s) return;
+      if (!s.historyLog) {
+        s.historyLog = s.anecdotals > 0
+          ? [
+              s.lastAnecdotal,
+              ...(s.anecdotals > 1 ? ['10/14: Signed Student Device Loan Agreement verified; spare charger policy reviewed with family.'] : []),
+              ...(s.anecdotals > 2 ? ['09/22: Initial 1:1 Device Hub assignment verified at fall rollout.'] : [])
+            ]
+          : [];
+      }
+
+      const historyItemsHtml = s.historyLog.length
+        ? s.historyLog.map((entry, idx) => `
+            <div class="p-3 rounded-xl bg-canvas border border-oat text-xs text-forest flex items-start justify-between gap-2">
+              <span><strong>#${s.historyLog.length - idx}:</strong> ${escapeHtml(entry)}</span>
+              <span class="font-mono text-[10px] text-sage bg-sageSoft px-2 py-0.5 rounded-full shrink-0">DOE Grades</span>
+            </div>
+          `).join('')
+        : `<div class="p-3 rounded-xl bg-canvas border border-oat text-xs text-forestMuted">No prior DOE Grades tech anecdotals on file for this student yet.</div>`;
+
+      openSanctuaryModal(
+        'Unified Parent Meeting & Anecdotal View',
+        `${s.cohortLabel} • ${s.barcode}`,
+        `<div class="space-y-3 text-xs">
+          <div class="p-3.5 rounded-2xl bg-sageSoft/50 border border-sageBorder space-y-1 text-forest">
+            <div><strong>Parent / Guardian Contact:</strong> ${escapeHtml(s.parentPhone)} • ${escapeHtml(s.parentEmail)}</div>
+            <div><strong>Current Schedule Locator:</strong> ${escapeHtml(s.periodNow)}</div>
+            <div><strong>Prior School DBN:</strong> ${escapeHtml(s.priorDbn)}</div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-extrabold text-forest">All DOE Grades Tech Anecdotals on File (${s.historyLog.length}):</div>
+            ${historyItemsHtml}
+          </div>
+          <div class="pt-2 border-t border-oat space-y-1.5">
+            <label class="block font-bold text-forest">Log New DOE Grades Anecdotal During Meeting:</label>
+            <input id="modalNewAnecdotalInput" type="text" placeholder="e.g., Met with parent; issued loaner charger & reviewed Device Hub Loan Form" class="w-full rounded-xl bg-canvas border border-oatDark px-3 py-2 text-xs text-forest" />
+          </div>
+        </div>`,
+        `<button onclick="saveModalAnecdotal('${s.id}')" class="bg-sage hover:bg-sageHover text-white text-xs font-bold px-4 py-2 rounded-xl">✓ Save to DOE Grades History</button>`
+      );
+    }
+
+    function saveModalAnecdotal(stuId) {
+      const s = oasisStudents.find(x => x.id === stuId);
+      const inp = document.getElementById('modalNewAnecdotalInput');
+      if (!s || !inp || !inp.value.trim()) {
+        showToast('Enter a short anecdotal note first.');
+        return;
+      }
+      const cleanNote = scrubPiiText(inp.value.trim()).sanitized;
+      const dateTag = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' });
+      const entry = `${dateTag}: ${cleanNote}`;
+      if (!s.historyLog) s.historyLog = s.anecdotals > 0 ? [s.lastAnecdotal] : [];
+      s.historyLog.unshift(entry);
+      s.anecdotals = s.historyLog.length;
+      s.lastAnecdotal = entry;
+      renderOasisStudentCards();
+      closeSanctuaryModal();
+      showToast(`📝 Saved DOE Grades Anecdotal (#${s.anecdotals}) without switching portals!`);
     }
 
     function pingPriorSchoolSpoc(stuId) {
@@ -2317,9 +2409,12 @@ Prior Tech Anecdotals on File: ${item.anecdotalCount}
     function logCombinedOasisAnecdotal(stuId) {
       const s = oasisStudents.find(x => x.id === stuId);
       if (!s) return;
-      s.anecdotals += 1;
       const t = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit' });
-      s.lastAnecdotal = `${t}: Device ${s.barcode} follow-up & parent contact logged via SPOC Sanctuary`;
+      const entry = `${t}: Device ${s.barcode} follow-up & parent contact logged via SPOC Sanctuary`;
+      if (!s.historyLog) s.historyLog = s.anecdotals > 0 ? [s.lastAnecdotal] : [];
+      s.historyLog.unshift(entry);
+      s.anecdotals = s.historyLog.length;
+      s.lastAnecdotal = entry;
       renderOasisStudentCards();
       showToast(`📝 Logged DOE Grades Tech Anecdotal (#${s.anecdotals}) for ${s.barcode} — zero portal bouncing!`);
     }
@@ -2712,43 +2807,40 @@ Triage & Action: ${symptom}${extraBlocks}`;
 • **Narrative:** *"NYCPS Chromebook NYC-CB-77310 (Serial DLX77310Q9) was reported missing following classroom verification; last network check-in occurred 2 days ago on WAP-14K404-304. SPOC enabled remote Intune Lost Mode, updated Device Hub loan status, and logged synchronized SupportHub/ServiceHub tracking. Requesting OORS occurrence # to finalize AMP inventory status."*
 
 🌐 **2. Warm Bilingual Family Follow-Up (English / Español)**
-• **English:** Hello from P.S./M.S. 404! We are checking in regarding school Chromebook \`NYC-CB-77310\`. We remotely locked the device so student accounts stay protected. Please let us know if it turns up at home so we can unlock it, or reply so we can issue a classroom loaner. Free NYCPS family tech support is available at **718-935-5100 (Option 5)**.
-• **Español:** ¡Hola de parte de P.S./M.S. 404! Nos comunicamos sobre el Chromebook escolar \`NYC-CB-77310\`. Hemos bloqueado el dispositivo de forma remota para proteger la cuenta estudiantil. Avísenos si aparece en casa para desbloquearlo o respóndanos para coordinar un préstamo escolar. Soporte técnico gratuito de NYCPS: **718-935-5100 (Opción 5)**.`;
+    async function callGeminiWithBackoff(sanitizedPrompt) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const systemPrompt = "You are SPOC Sanctuary Copilot, a calm, practical assistant for NYC Public Schools (NYCPS) School Points of Contact (SPOCs). Give concise, ready-to-paste action plans, OORS lost-device narratives for Principals/APs, multi-hub ticket drafts (SupportHub, ServiceHub, Device Hub, AMP, Intune), and warm family communications. Never ask for student PII and respect NY Education Law 2-d.";
+
+      const payload = {
+        contents: [{ parts: [{ text: sanitizedPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text) return text;
+          }
+        } catch (err) {
+          // Silent retry for exponential backoff
+        }
+        if (attempt < delays.length) {
+          await new Promise(r => setTimeout(r, delays[attempt]));
+        }
       }
-
-      if (p.includes('triage this raw teacher email') || p.includes('[osis_redacted]')) {
-        return `🛡️ **Ed Law 2-d Guardrail Confirmed:** ${redactedCount} student PII identifier(s) kept local and never sent to AI.
-
-🎫 **Part A — Multi-Hub Dispatch (SupportHub + ServiceHub + Device Hub)**
-• **Asset:** \`NYC-CB-77310\` | **Action:** Trigger Intune Lost Mode, flag unassigned/missing in \`devices.schools.nyc\`, and send auto-generated OORS Gem draft to AP.
-• **Student Continuity:** Issue spare cart loaner once Loan Agreement check passes.
-
-📋 **Part B — Invisible Work ('Other Duties') Log Entry**
-• **Category:** 🔧 Maintenance & Carts (15 mins) — *"Rm 204 SmartBoard HDMI cable reseated & input tested; saved formal FTS dispatch."*`;
-      }
-
-      if (p.includes('oasis daily attendance') || p.includes('period 2')) {
-        return `🎉 **1. Staff Good-News Blurb (Copy & Paste to Staff Email / Teams)**
-*"Quick bright spot for your morning routine! In OASIS, submitting Daily Attendance is now automatically linked with Period 2—meaning one less duplicate attendance screen every day. Let me know if any section on your roster looks out of sync!"*
-
-📡 **2. Note to AP, Secretary & Attendance School Aide (DIIT PD Watch)**
-*"Hi Team — I checked DIIT PD Offerings today for the OASIS Attendance trainings for our Attendance School Aide, Secretary, and AP. No open dates are posted yet, so I set an active watch in SPOC Sanctuary and will send over registration details as soon as DIIT publishes new sessions."*`;
-      }
-
-      if (p.includes('35-minute spoc prep') || p.includes('zero-burnout plan')) {
-        return `⏱️ **Calm 35-Minute SPOC Prep Sequence (DBN 14K404)**
-1. **Mins 0–5 (High-Leverage Win):** Send the **1-click BTO Brooklyn 5-day SLA escalation** on \`INC4092811\` (Rm 306 SmartBoard) so regional FTS picks it up.
-2. **Mins 5–12 (Zero-Busywork Cascade):** Run **1-Scan Barcode Cascade** on the lost Chromebook—1 click pushes SupportHub/ServiceHub, locks Intune, and emails the OORS Gem narrative to your AP.
-3. **Mins 12–25 (Device Hub Transfers):** Ping the 2 prior-school SPOCs for AMP transfer release using the **Scoped OASIS Bridge**, and batch-stage the remaining 12 transfer barcodes in Pro Mode.
-4. **Mins 25–30 (Protect Your Time):** Log today's unticketed rescues in **Invisible Work** and copy your **Principal Weekly Snapshot** before heading back to class with 5 minutes to breathe.`;
-      }
-
-      return `🌿 **Sanctuary SPOC Guidance (Ed Law 2-d Scrubbed — ${redactedCount} PII masked)**
-• **Recommended Next Step:** Use the **⚡ 1-Scan Barcode Cascade** on Overview if this involves a lost/damaged barcode so SupportHub, ServiceHub, Device Hub, OORS Gem, and DOE Grades Anecdotals stay synchronized in one step.
-• **Time-Saver Tip:** Log any unticketed hallway, cable, or OASIS support time in **📋 Invisible Work** so it rolls automatically into Friday's Principal Weekly Snapshot.`;
+      return null;
     }
 
-    function submitSanitizedCopilot(e) {
+    async function submitSanitizedCopilot(e) {
       e.preventDefault();
       const rawInput = document.getElementById('rawCopilotInput');
       if (!rawInput.value.trim()) {
@@ -2771,32 +2863,35 @@ Triage & Action: ${symptom}${extraBlocks}`;
         <div class="font-mono text-[11px] whitespace-pre-wrap">${escapeHtml(sanitized)}</div>
       `;
       stream.appendChild(userDiv);
+      stream.scrollTop = stream.scrollHeight;
 
       btn.disabled = true;
       btn.textContent = 'Generating Calm Plan...';
 
-      setTimeout(() => {
-        const replyText = buildCopilotReply(sanitized, count);
-        const formattedHtml = escapeHtml(replyText)
-          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-          .replace(/`([^`]+)`/g, '<code class="font-mono bg-canvas border border-oatDark px-1.5 py-0.5 rounded text-sage">$1</code>')
-          .replace(/\n/g, '<br>');
+      let replyText = await callGeminiWithBackoff(sanitized);
+      if (!replyText) {
+        replyText = buildCopilotReply(sanitized, count);
+      }
 
-        const aiDiv = document.createElement('div');
-        aiDiv.className = 'bg-surface border border-oatDark rounded-2xl p-4 text-xs text-forest mr-4 leading-relaxed space-y-2 fade-up';
-        aiDiv.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-sage">✨ Gemini SPOC Copilot</span>
-            <button type="button" class="text-[11px] font-bold text-forestMuted hover:text-sage underline" onclick="copyTextToClipboard(this.closest('div.bg-surface').innerText); showToast('📋 Copilot draft copied!')">Copy Draft</button>
-          </div>
-          <div>${formattedHtml}</div>
-        `;
-        stream.appendChild(aiDiv);
-        stream.scrollTop = stream.scrollHeight;
+      const formattedHtml = escapeHtml(replyText)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code class="font-mono bg-canvas border border-oatDark px-1.5 py-0.5 rounded text-sage">$1</code>')
+        .replace(/\n/g, '<br>');
 
-        btn.disabled = false;
-        btn.textContent = 'Send Sanitized Prompt to Gemini ✨';
-      }, 380);
+      const aiDiv = document.createElement('div');
+      aiDiv.className = 'bg-surface border border-oatDark rounded-2xl p-4 text-xs text-forest mr-4 leading-relaxed space-y-2 fade-up';
+      aiDiv.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-sage">✨ Gemini SPOC Copilot</span>
+          <button type="button" class="text-[11px] font-bold text-forestMuted hover:text-sage underline" onclick="copyTextToClipboard(this.closest('div.bg-surface').innerText); showToast('📋 Copilot draft copied!')">Copy Draft</button>
+        </div>
+        <div>${formattedHtml}</div>
+      `;
+      stream.appendChild(aiDiv);
+      stream.scrollTop = stream.scrollHeight;
+
+      btn.disabled = false;
+      btn.textContent = 'Send Sanitized Prompt to Gemini ✨';
     }
 
     function resetCopilotHistory() {
